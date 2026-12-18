@@ -1044,7 +1044,7 @@
       <div class="block-head">
         <div class="eyebrow">Akses Pengguna</div>
         <h2>Login User MGMP IPS.</h2>
-        <p>Masuk sebagai <strong>Admin / Panitia</strong> untuk mengelola rekap pendaftaran atau sebagai <strong>Guru / Anggota</strong> untuk mengakses layanan MGMP IPS Kota Semarang.</p>
+        <p>Masuk menggunakan akun <strong>Supabase Auth</strong> yang sudah terdaftar di dashboard Supabase untuk mengelola rekap pendaftaran.</p>
       </div>
 
       <div class="login-layout">
@@ -1055,24 +1055,17 @@
           <form id="loginForm">
             <div class="form-grid">
               <div class="form-group full">
-                <label for="loginEmail">Email / Username *</label>
-                <input type="text" id="loginEmail" required placeholder="contoh: panitia@mgmpips-semarang.id">
+                <label for="loginEmail">Email *</label>
+                <input type="email" id="loginEmail" required placeholder="contoh: panitia@mgmpips-semarang.id">
               </div>
               <div class="form-group full">
                 <label for="loginPassword">Kata Sandi *</label>
                 <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi">
               </div>
-              <div class="form-group full">
-                <label for="loginRole">Peran Akun (Simulasi)</label>
-                <select id="loginRole">
-                  <option value="panitia">Admin / Panitia (Akses Penuh Rekap &amp; Ekspor)</option>
-                  <option value="member">Guru / Anggota MGMP</option>
-                </select>
-              </div>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
               <button type="submit" class="btn btn-solid">Masuk Sekarang →</button>
-              <button type="button" class="btn" id="quickDemoPanitiaBtn">Isi Akun Demo Panitia</button>
+              <button type="button" class="btn" id="quickDemoPanitiaBtn">Reset Form Login</button>
             </div>
           </form>
         </div>
@@ -1298,8 +1291,8 @@
 
   // ---- Penyimpanan Supabase + Fallback localStorage ----
   const STORAGE_REG_KEY = 'mgmp_ips_smg_registrations_v3';
-  const STORAGE_USER_KEY = 'mgmp_ips_smg_user_v1';
   let registrationsCache = [];
+  let authUserCache = null;
 
   const EVENTS_BY_TYPE = {
     workshop: [
@@ -1417,24 +1410,13 @@
     if(el) el.textContent = getRegistrations().length;
   }
 
-  function getCurrentUser(){
-    try{
-      const raw = localStorage.getItem(STORAGE_USER_KEY);
-      return raw ? JSON.parse(raw) : null;
-    }catch(e){ return null; }
-  }
-
-  function setCurrentUser(userObj){
-    if(userObj) localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(userObj));
-    else localStorage.removeItem(STORAGE_USER_KEY);
-    updateLoginHeaderBtn();
-    renderSessionCard();
-    renderRecapTable();
+  function getAuthUser(){
+    return authUserCache;
   }
 
   function updateLoginHeaderBtn(){
     const btn = document.getElementById('navLoginBtn');
-    const user = getCurrentUser();
+    const user = getAuthUser();
     if(!btn) return;
     if(user){
       btn.textContent = `Akun (${user.role === 'panitia' ? 'Admin' : 'Guru'})`;
@@ -1659,9 +1641,9 @@
   }
 
   window.deleteRegistration = async function(id){
-    const user = getCurrentUser();
-    if(!user || user.role !== 'panitia'){
-      alert('Silakan Login sebagai Admin / Panitia terlebih dahulu untuk menghapus data rekap.');
+    const user = getAuthUser();
+    if(!user){
+      alert('Silakan Login menggunakan akun Supabase Auth terlebih dahulu untuk menghapus data.');
       showPage('login');
       return;
     }
@@ -1670,8 +1652,11 @@
     if(sb){
       const { error } = await sb.from('pendaftaran_mgmp').delete().eq('kode', id);
       if(error){
-        console.warn('Supabase delete error:', error.message);
+        alert('Gagal menghapus di Supabase: ' + error.message);
+        return;
       }
+      await syncRegistrationsFromCloud();
+      return;
     }
 
     const next = getRegistrations().filter(x => x.id !== id);
@@ -1724,18 +1709,14 @@
     URL.revokeObjectURL(url);
   });
 
- // ---- Login User (Supabase Auth) ----
+  // ---- Login User (Supabase Auth) ----
   const loginForm = document.getElementById('loginForm');
   const loginAlertBox = document.getElementById('loginAlertBox');
   const quickDemoPanitiaBtn = document.getElementById('quickDemoPanitiaBtn');
   const sessionStatusContent = document.getElementById('sessionStatusContent');
-  let authUserCache = null;
-
-  function getAuthUser(){
-    return authUserCache;
-  }
 
   function showLoginAlert(msg, isWarn = false){
+    if(!loginAlertBox) return;
     loginAlertBox.innerHTML = msg;
     loginAlertBox.classList.toggle('warn', isWarn);
     loginAlertBox.classList.add('show');
@@ -1758,8 +1739,8 @@
         ? {
             email: sessionUser.email || '-',
             role: 'panitia',
-            loginAt: data.session.user.last_sign_in_at
-              ? new Date(data.session.user.last_sign_in_at).toLocaleString('id-ID')
+            loginAt: sessionUser.last_sign_in_at
+              ? new Date(sessionUser.last_sign_in_at).toLocaleString('id-ID')
               : '-'
           }
         : null;
@@ -1769,43 +1750,44 @@
   }
 
   if(quickDemoPanitiaBtn){
-    quickDemoPanitiaBtn.textContent = 'Reset Form Login';
     quickDemoPanitiaBtn.addEventListener('click', () => {
-      loginForm.reset();
-      loginAlertBox.classList.remove('show', 'warn');
+      if(loginForm) loginForm.reset();
+      if(loginAlertBox) loginAlertBox.classList.remove('show', 'warn');
     });
   }
 
-  loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value.trim();
+  if(loginForm){
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
 
-    if(!email || !password){
-      showLoginAlert('Email dan kata sandi wajib diisi.', true);
-      return;
-    }
-    if(!sb){
-      showLoginAlert('Koneksi Supabase belum aktif. Periksa SDK di bagian head.', true);
-      return;
-    }
+      if(!email || !password){
+        showLoginAlert('Email dan kata sandi wajib diisi.', true);
+        return;
+      }
+      if(!sb){
+        showLoginAlert('Koneksi Supabase belum aktif. Periksa SDK di bagian head.', true);
+        return;
+      }
 
-    const submitBtn = loginForm.querySelector('button[type="submit"]');
-    if(submitBtn) submitBtn.disabled = true;
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      if(submitBtn) submitBtn.disabled = true;
 
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
-    if(submitBtn) submitBtn.disabled = false;
+      if(submitBtn) submitBtn.disabled = false;
 
-    if(error){
-      showLoginAlert(`Login gagal: <strong>${escapeHtml(error.message)}</strong>. Pastikan akun sudah dibuat di Supabase Authentication → Users.`, true);
-      return;
-    }
+      if(error){
+        showLoginAlert(`Login gagal: <strong>${escapeHtml(error.message)}</strong>. Pastikan akun sudah dibuat di Supabase Authentication → Users.`, true);
+        return;
+      }
 
-    await refreshAuthSession();
-    showLoginAlert(`Berhasil masuk sebagai <strong>${escapeHtml(data.user.email)}</strong>.`);
-    loginForm.reset();
-  });
+      await refreshAuthSession();
+      showLoginAlert(`Berhasil masuk sebagai <strong>${escapeHtml(data.user.email)}</strong>.`);
+      loginForm.reset();
+    });
+  }
 
   function renderSessionCard(){
     const user = getAuthUser();
@@ -1842,32 +1824,6 @@
     showLoginAlert('Anda telah keluar dari sesi akun.');
   };
 
-  window.deleteRegistration = async function(id){
-    const user = getAuthUser();
-    if(!user){
-      alert('Silakan Login menggunakan akun Supabase Auth terlebih dahulu untuk menghapus data.');
-      showPage('login');
-      return;
-    }
-    if(!confirm(`Hapus data pendaftaran ${id}?`)) return;
-
-    if(sb){
-      const { error } = await sb.from('pendaftaran_mgmp').delete().eq('kode', id);
-      if(error){
-        alert('Gagal menghapus di Supabase: ' + error.message);
-        return;
-      }
-      await syncRegistrationsFromCloud();
-      return;
-    }
-
-    const next = getRegistrations().filter(x => x.id !== id);
-    registrationsCache = next;
-    saveLocalRegistrations(next);
-    updateHomeCount();
-    renderRecapTable();
-  };
-
   if(sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function'){
     sb.auth.onAuthStateChange(() => {
       refreshAuthSession();
@@ -1876,9 +1832,8 @@
 
   setFormMode('workshop');
   updateHomeCount();
-  updateLoginHeaderBtn();
-  renderSessionCard();
   renderRecapTable();
+  refreshAuthSession();
   syncRegistrationsFromCloud();
 </script>
 
