@@ -1614,8 +1614,9 @@
     const labelName = mode === 'workshop' ? newItem.participantName : newItem.schoolName;
 
     window.lastRegistrationForPdf = { item: newItem, statusLabel: statusText };
-    if (btnDownloadBuktiPdf) btnDownloadBuktiPdf.style.display = 'inline-flex';
-    window.downloadBuktiPDF(newItem, statusText);
+if (btnDownloadBuktiPdf) btnDownloadBuktiPdf.style.display = 'inline-flex';
+// window.downloadBuktiPDF(newItem, statusText);
+```
 
     showRegAlert(`Pendaftaran <strong>${mode === 'workshop' ? 'Workshop' : 'Lomba SMP'}</strong> (${statusText}) berhasil dengan kode <strong>${code}</strong> untuk <strong>${escapeHtml(labelName)}</strong>. Bukti PDF telah diunduh.`);
   });
