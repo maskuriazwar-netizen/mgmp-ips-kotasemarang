@@ -1,1859 +1,355 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MGMP IPS Kota Semarang</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --paper:#EDE6D6;
-    --paper-light:#F6F1E6;
-    --paper-deep:#E3D9C2;
-    --ink:#1F2D3D;
-    --ink-soft:#4A5568;
-    --ink-faint:#8A93A0;
-    --brass:#B07C31;
-    --brass-dark:#8C5F22;
-    --contour:#3F6357;
-    --contour-light:#5C8577;
-    --pin:#A63D40;
-    --line: rgba(31,45,61,0.16);
-    --line-strong: rgba(31,45,61,0.32);
-    --radius: 2px;
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'Inter',sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  h1,h2,h3,h4{
-    font-family:'Fraunces',serif;
-    margin:0;
-    letter-spacing:-0.01em;
-  }
-  .eyebrow{
-    font-family:'JetBrains Mono',monospace;
-    font-size:12px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:var(--brass-dark);
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .eyebrow::before{
-    content:"";
-    width:22px;height:1px;background:var(--brass-dark);
-    display:inline-block;
-  }
-  a{color:inherit;text-decoration:none;}
-  ul{margin:0;padding:0;list-style:none;}
-  img{max-width:100%;display:block;}
-  .wrap{max-width:1140px;margin:0 auto;padding:0 28px;}
-
-  body::before{
-    content:"";
-    position:fixed; inset:0;
-    background:
-      linear-gradient(180deg, rgba(237,230,214,0.82) 0%, rgba(237,230,214,0.74) 55%, rgba(237,230,214,0.86) 100%),
-      url("kerjasama-bi-olimpiade.png") center center / cover no-repeat fixed;
-    pointer-events:none;
-    z-index:0;
-  }
-
-  /* ============ HEADER ============ */
-  header{
-    position:sticky; top:0; z-index:100;
-    background:rgba(237,230,214,0.92);
-    backdrop-filter:blur(6px);
-    border-bottom:1px solid var(--line-strong);
-  }
-  .headbar{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 28px;
-    max-width:1140px; margin:0 auto;
-  }
-  .brand{display:flex; align-items:center; gap:12px;}
-  .brand-text .title{font-size:18px; font-weight:600; line-height:1.15;}
-  .brand-text .sub{font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:var(--ink-soft); text-transform:uppercase;}
-
-  nav.mainnav{display:flex; gap:2px; align-items:center;}
-  nav.mainnav > ul{display:flex; gap:2px; align-items:center;}
-  nav.mainnav > ul > li{position:relative;}
-  nav.mainnav > ul > li > a, nav.mainnav > ul > li > button.navtop{
-    font-family:'JetBrains Mono',monospace;
-    font-size:11.5px;
-    letter-spacing:0.04em;
-    padding:9px 11px;
-    display:flex; align-items:center; gap:5px;
-    border:none; background:none; cursor:pointer; color:var(--ink);
-    text-transform:uppercase;
-    white-space:nowrap;
-  }
-  nav.mainnav > ul > li > a:hover, nav.mainnav > ul > li > button.navtop:hover,
-  nav.mainnav > ul > li.active > a, nav.mainnav > ul > li.active > button.navtop{
-    color:var(--pin);
-  }
-  .nav-login-btn{
-    border:1px solid var(--ink) !important;
-    border-radius:var(--radius);
-    padding:7px 12px !important;
-    margin-left:6px;
-    background:var(--paper-light) !important;
-  }
-  .nav-login-btn:hover{background:var(--ink) !important; color:var(--paper-light) !important;}
-  .nav-login-btn.logged-in{background:var(--contour) !important; border-color:var(--contour) !important; color:var(--paper-light) !important;}
-  nav.mainnav .caret{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .2s;}
-  li.has-dropdown:hover .caret{transform:rotate(225deg); margin-top:3px;}
-
-  .dropdown{
-    position:absolute; top:100%; left:0;
-    background:var(--paper-light);
-    border:1px solid var(--line-strong);
-    min-width:250px;
-    padding:8px;
-    opacity:0; visibility:hidden; transform:translateY(4px);
-    transition:all .16s ease;
-    box-shadow:0 12px 24px rgba(31,45,61,0.12);
-    z-index:120;
-  }
-  li.has-dropdown:hover .dropdown, li.has-dropdown.open .dropdown{opacity:1; visibility:visible; transform:translateY(0);}
-  .dropdown a{display:block; padding:9px 12px; font-size:13px; color:var(--ink-soft); border-left:2px solid transparent;}
-  .dropdown a:hover{border-left-color:var(--pin); color:var(--ink); background:var(--paper);}
-
-  .burger{display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:6px;}
-  .burger span{width:22px; height:2px; background:var(--ink);}
-
-  /* ============ MARQUEE & HOME GALLERY ============ */
-  .marquee-bar{
-    background:var(--paper-deep);
-    border-bottom:1px solid var(--line-strong);
-    overflow:hidden;
-    white-space:nowrap;
-    padding:10px 0;
-    position:relative;
-    z-index:2;
-  }
-  .marquee-track{
-    display:inline-flex;
-    align-items:center;
-    gap:48px;
-    padding-left:24px;
-    animation:marqueeScroll 22s linear infinite;
-  }
-  .marquee-bar:hover .marquee-track{animation-play-state:paused;}
-  .marquee-item{
-    font-family:'JetBrains Mono',monospace;
-    font-size:12px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--ink);
-    display:inline-flex;
-    align-items:center;
-    gap:10px;
-  }
-  .marquee-item::before{content:"◆"; color:var(--pin); font-size:10px;}
-  @keyframes marqueeScroll{0%{transform:translateX(0);} 100%{transform:translateX(-50%);}}
-
-  .home-gallery-box{border:1px solid var(--line-strong); background:var(--paper-light); overflow:hidden;}
-  .home-slide-stage{position:relative; height:340px; background:#1F2D3D; overflow:hidden;}
-  .home-slide{position:absolute; inset:0; opacity:0; transition:opacity 0.65s ease; pointer-events:none;}
-  .home-slide.active{opacity:1; pointer-events:auto;}
-  .home-slide img{width:100%; height:100%; object-fit:cover;}
-  .home-slide-caption{
-    position:absolute; left:0; right:0; bottom:0; padding:16px 20px;
-    background:linear-gradient(180deg, transparent 0%, rgba(18,26,36,0.85) 100%);
-    color:var(--paper-light); font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.04em;
-  }
-  .home-slide-controls{
-    display:flex; align-items:center; justify-content:space-between; padding:12px 16px;
-    border-top:1px solid var(--line-strong); background:var(--paper-deep); gap:12px;
-  }
-  .slide-btn{
-    font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase;
-    padding:6px 12px; border:1px solid var(--line-strong); background:var(--paper-light); color:var(--ink); cursor:pointer;
-  }
-  .slide-btn:hover{background:var(--ink); color:var(--paper-light);}
-  .slide-dots{display:flex; gap:7px; align-items:center; flex-wrap:wrap; justify-content:center;}
-  .slide-dot{width:9px; height:9px; border-radius:50%; border:1px solid var(--ink); background:transparent; padding:0; cursor:pointer;}
-  .slide-dot.active{background:var(--pin); border-color:var(--pin);}
-  @media (max-width:900px){ .home-slide-stage{height:230px;} }
-
-  /* ============ HERO & SECTIONS ============ */
-  .hero{position:relative; overflow:hidden; padding:88px 28px 96px; border-bottom:1px solid var(--line-strong);}
-  .hero .wrap{position:relative; z-index:2; display:block; max-width:820px;}
-  .hero h1{font-size:clamp(38px, 5.4vw, 64px); line-height:1.02; font-weight:600; margin:18px 0 22px;}
-  .hero h1 em{font-style:italic; color:var(--contour); font-weight:500;}
-  .hero p.lead{font-size:16.5px; line-height:1.65; color:var(--ink-soft); max-width:54ch; margin-bottom:30px;}
-  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
-  .btn{
-    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; text-transform:uppercase;
-    padding:12px 20px; border:1px solid var(--ink); display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    cursor:pointer; background:var(--paper-light); color:var(--ink); border-radius:var(--radius);
-  }
-  .btn:hover{border-color:var(--pin); color:var(--pin);}
-  .btn-solid{background:var(--ink); color:var(--paper-light); border-color:var(--ink);}
-  .btn-solid:hover{background:var(--pin); border-color:var(--pin); color:var(--paper-light);}
-  .btn-contour{background:var(--contour); color:var(--paper-light); border-color:var(--contour);}
-  .btn-contour:hover{background:#2e4b41; border-color:#2e4b41; color:var(--paper-light);}
-  .btn-sm{padding:8px 13px; font-size:11px;}
-
-  .stat-strip{border-top:1px solid var(--line-strong); border-bottom:1px solid var(--line-strong); background:var(--paper-deep);}
-  .stat-strip .wrap{display:grid; grid-template-columns:repeat(4,1fr);}
-  .stat-strip .stat{padding:22px 20px; border-left:1px solid var(--line-strong); text-align:left;}
-  .stat-strip .stat:first-child{border-left:none;}
-  .stat-strip .num{font-family:'Fraunces',serif; font-size:30px; font-weight:600; color:var(--contour);}
-  .stat-strip .label{font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:4px;}
-
-  section.block{padding:72px 28px; position:relative;}
-  .block-head{margin-bottom:36px; max-width:680px;}
-  .block-head h2{font-size:clamp(28px,3.6vw,40px); margin-top:14px; font-weight:600;}
-  .block-head p{color:var(--ink-soft); margin-top:14px; line-height:1.6; font-size:15px;}
-
-  .page{display:none;}
-  .page.active{display:block;}
-
-  /* ============ PROFIL, KEGIATAN, ARTIKEL, GALERI, DOWNLOAD ============ */
-  .subnav-tabs{display:flex; gap:8px; margin-bottom:40px; flex-wrap:wrap; border-bottom:1px solid var(--line-strong);}
-  .subnav-tabs button{
-    font-family:'JetBrains Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.05em;
-    padding:12px 4px; margin-right:26px; background:none; border:none; cursor:pointer; color:var(--ink-faint);
-    border-bottom:2px solid transparent; margin-bottom:-1px;
-  }
-  .subnav-tabs button.active{color:var(--ink); border-bottom-color:var(--pin);}
-  .subpage{display:none;}
-  .subpage.active{display:block;}
-
-  .org-chart{display:flex; flex-direction:column; align-items:center; gap:0; padding:20px 0 10px;}
-  .org-row{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; position:relative; margin-bottom:34px;}
-  .org-node{background:var(--paper-light); border:1px solid var(--line-strong); padding:16px 20px; text-align:center; min-width:170px;}
-  .org-node.primary{background:var(--ink); color:var(--paper-light); border-color:var(--ink);}
-  .org-node .role{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; opacity:0.7;}
-  .org-node .name{font-family:'Fraunces',serif; font-size:16px; margin-top:6px; font-weight:600;}
-  .connector{width:1px; height:26px; background:var(--line-strong); margin:0 auto;}
-
-  .vm-grid{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line-strong);}
-  .vm-panel{padding:36px 34px;}
-  .vm-panel.visi{border-right:1px solid var(--line-strong); background:var(--paper-light);}
-  .vm-panel .eyebrow{margin-bottom:14px;}
-  .vm-panel p.big{font-family:'Fraunces',serif; font-style:italic; font-size:22px; line-height:1.4; color:var(--contour);}
-  .vm-panel ol{margin-top:16px; padding-left:0; counter-reset:misi;}
-  .vm-panel ol li{counter-increment:misi; padding:10px 0 10px 34px; position:relative; font-size:14.5px; color:var(--ink-soft); border-top:1px solid var(--line); line-height:1.55;}
-  .vm-panel ol li:first-child{border-top:none;}
-  .vm-panel ol li::before{content: counter(misi, decimal-leading-zero); position:absolute; left:0; top:10px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--brass-dark);}
-
-  .proker-list{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line-strong); border:1px solid var(--line-strong); margin-top:10px;}
-  .proker-item{background:var(--paper-light); padding:22px 24px;}
-  .proker-item .tag{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.06em; text-transform:uppercase; color:var(--pin);}
-  .proker-item h4{font-size:16.5px; margin-top:8px; font-weight:600;}
-  .proker-item p{font-size:13.5px; color:var(--ink-soft); margin-top:8px; line-height:1.55;}
-
-  .kegiatan-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-strong); border:1px solid var(--line-strong);}
-  .kegiatan-card{background:var(--paper-light); padding:30px 26px; display:flex; flex-direction:column; gap:14px; min-height:230px;}
-  .kegiatan-card .mark{width:34px; height:34px; border:1.4px solid var(--contour); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--contour); font-family:'JetBrains Mono',monospace; font-size:11px;}
-  .kegiatan-card h4{font-size:17px; font-weight:600; line-height:1.3;}
-  .kegiatan-card p{font-size:13.5px; color:var(--ink-soft); line-height:1.55; flex-grow:1;}
-  .kegiatan-card .status{font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--brass-dark); display:flex; align-items:center; gap:6px;}
-  .kegiatan-card .status::before{content:""; width:6px; height:6px; background:var(--contour); border-radius:50%;}
-
-  .artikel-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:30px;}
-  .artikel-card{border:1px solid var(--line-strong); background:var(--paper-light); display:flex; flex-direction:column;}
-  .artikel-thumb{height:150px; position:relative; overflow:hidden; border-bottom:1px solid var(--line-strong);}
-  .artikel-body{padding:22px;}
-  .artikel-cat{font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--pin);}
-  .artikel-body h4{font-size:16px; margin-top:10px; font-weight:600; line-height:1.35;}
-  .artikel-body p{font-size:13px; color:var(--ink-soft); margin-top:10px; line-height:1.55;}
-  .artikel-meta{display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ink-faint);}
-  .artikel-meta a{color:var(--ink); text-decoration:underline; text-underline-offset:3px;}
-
-  .galeri-grid{display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:150px; gap:10px;}
-  .galeri-item{position:relative; overflow:hidden; border:1px solid var(--line-strong); display:flex; align-items:flex-end; padding:12px;}
-  .galeri-item.tall{grid-row:span 2;}
-  .galeri-item .caption{position:relative; z-index:2; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--paper-light); text-transform:uppercase; letter-spacing:0.04em; line-height:1.4;}
-  .galeri-item::before{content:""; position:absolute; inset:0; z-index:1; opacity:0.9;}
-  .galeri-item::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.55) 100%); z-index:1;}
-  .galeri-item img.galeri-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;}
-  .galeri-item.has-photo::before{display:none;}
-
-  .dl-tabs{display:flex; gap:10px; margin-bottom:36px; flex-wrap:wrap;}
-  .dl-tabs button{
-    font-family:'JetBrains Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.05em;
-    padding:11px 20px; border:1px solid var(--line-strong); background:var(--paper-light); cursor:pointer; color:var(--ink-soft);
-  }
-  .dl-tabs button.active{background:var(--ink); color:var(--paper-light); border-color:var(--ink);}
-  .dl-subpage{display:none;}
-  .dl-subpage.active{display:block;}
-  .dl-group{margin-bottom:36px;}
-  .dl-group h4{font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--brass-dark); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line-strong);}
-  .dl-row{display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid var(--line); gap:16px;}
-  .dl-row:last-child{border-bottom:none;}
-  .dl-name{display:flex; align-items:center; gap:14px; font-size:14px;}
-  .dl-name .ext{font-family:'JetBrains Mono',monospace; font-size:10px; background:var(--contour); color:var(--paper-light); padding:3px 7px; letter-spacing:0.04em;}
-  .dl-name .meta{color:var(--ink-faint); font-size:11.5px; font-family:'JetBrains Mono',monospace;}
-  .dl-btn{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; border:1px solid var(--ink); padding:8px 14px; white-space:nowrap; flex-shrink:0;}
-  .dl-btn:hover{background:var(--ink); color:var(--paper-light);}
-  .dl-btn.is-disabled{opacity:0.45; pointer-events:none; border-style:dashed;}
-  .dl-note{background:var(--paper-deep); border:1px dashed var(--line-strong); padding:20px 24px; font-size:13.5px; color:var(--ink-soft); margin-top:10px; line-height:1.6;}
-
-  /* ============ FORM PENDAFTARAN DINAMIS, REKAP & LOGIN ============ */
-  .panel-card{background:var(--paper-light); border:1px solid var(--line-strong); padding:30px; border-radius:var(--radius);}
-  .mode-switcher{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px;}
-  .mode-btn{padding:16px 18px; border:1px solid var(--line-strong); background:var(--paper); cursor:pointer; text-align:left; border-radius:var(--radius); transition:all .15s ease;}
-  .mode-btn.active{background:var(--ink); color:var(--paper-light); border-color:var(--ink);}
-  .mode-btn .m-tag{font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.07em; color:var(--brass-dark); display:block; margin-bottom:4px;}
-  .mode-btn.active .m-tag{color:#e5be7b;}
-  .mode-btn .m-title{font-family:'Fraunces',serif; font-size:18px; font-weight:600; display:block;}
-  .mode-btn .m-desc{font-size:12.5px; opacity:0.82; margin-top:4px; display:block;}
-
-  .form-section-box{border:1px solid var(--line); background:var(--paper); padding:20px; margin-bottom:20px; border-radius:var(--radius);}
-  .form-section-title{font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--contour); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--line); font-weight:600;}
-  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
-  .form-group{display:flex; flex-direction:column; gap:6px;}
-  .form-group.full{grid-column:1 / -1;}
-  .form-group label{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink);}
-  .form-group input, .form-group select, .form-group textarea{
-    width:100%; padding:10px 12px; border:1px solid var(--line-strong); background:var(--paper-light);
-    color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; border-radius:var(--radius);
-  }
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus{outline:none; border-color:var(--contour);}
-
-  .alert-box{padding:16px 18px; border:1px solid var(--contour); background:#e8f1ed; color:#19342b; margin-bottom:22px; border-radius:var(--radius); font-size:13.5px; line-height:1.55; display:none;}
-  .alert-box.show{display:block;}
-  .alert-box.warn{border-color:var(--pin); background:#faecec; color:#5e1c1e;}
-
-  .recap-toolbar{display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:20px;}
-  .recap-filters{display:flex; gap:8px; flex-wrap:wrap;}
-  .filter-chip{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; padding:8px 14px; border:1px solid var(--line-strong); background:var(--paper-light); cursor:pointer; border-radius:var(--radius);}
-  .filter-chip.active{background:var(--ink); color:var(--paper-light); border-color:var(--ink);}
-
-  .recap-mini-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px;}
-  .mini-stat{background:var(--paper); border:1px solid var(--line-strong); padding:16px 18px; border-radius:var(--radius);}
-  .mini-stat .k{font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; color:var(--ink-soft);}
-  .mini-stat .v{font-family:'Fraunces',serif; font-size:26px; font-weight:600; color:var(--contour); margin-top:4px;}
-
-  .table-wrap{overflow-x:auto; border:1px solid var(--line-strong); background:var(--paper-light); border-radius:var(--radius);}
-  table.recap-table{width:100%; border-collapse:collapse; font-size:12.5px; min-width:1160px;}
-  table.recap-table th, table.recap-table td{padding:11px 12px; border-bottom:1px solid var(--line); border-right:1px solid var(--line); text-align:left; vertical-align:top;}
-  table.recap-table th:last-child, table.recap-table td:last-child{border-right:none;}
-  table.recap-table th{font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.04em; background:var(--paper-deep); color:var(--ink); white-space:nowrap;}
-  .student-col-box{line-height:1.45;}
-  .student-col-box .s-name{font-weight:600; color:var(--ink);}
-  .student-col-box .s-meta{font-size:11.5px; color:var(--ink-soft);}
-
-  .badge{display:inline-block; padding:3px 8px; font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; border-radius:2px;}
-  .badge-workshop{background:#dceae4; color:#23463a; border:1px solid #8eb3a4;}
-  .badge-lomba{background:#f5e6cc; color:#6d4711; border:1px solid #d4aa6a;}
-
-  .login-layout{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;}
-
-  /* ============ FOOTER ============ */
-  footer{background:var(--ink); color:var(--paper); padding:64px 28px 28px; margin-top:0; position:relative; z-index:1;}
-  .footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:44px; border-bottom:1px solid rgba(246,241,230,0.15);}
-  footer h5{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper); opacity:0.55; margin-bottom:18px;}
-  footer .foot-brand{font-family:'Fraunces',serif; font-size:22px; font-weight:600; margin-bottom:12px;}
-  footer p{color:rgba(246,241,230,0.65); font-size:13.5px; line-height:1.6;}
-  footer ul li{margin-bottom:10px;}
-  footer ul li a{color:rgba(246,241,230,0.75); font-size:13.5px;}
-  footer ul li a:hover{color:var(--paper);}
-  .foot-bottom{display:flex; justify-content:space-between; padding-top:22px; font-family:'JetBrains Mono',monospace; font-size:11px; color:rgba(246,241,230,0.45); flex-wrap:wrap; gap:10px;}
-
-  @media (max-width:1024px){
-    nav.mainnav{position:fixed; top:71px; left:0; right:0; bottom:0; background:var(--paper); flex-direction:column; align-items:stretch; padding:20px; transform:translateX(100%); transition:transform .25s ease; overflow-y:auto;}
-    nav.mainnav.open{transform:translateX(0);}
-    nav.mainnav > ul{flex-direction:column; width:100%; align-items:stretch;}
-    nav.mainnav > ul > li{width:100%;}
-    nav.mainnav > ul > li > a, nav.mainnav > ul > li > button.navtop{width:100%; justify-content:space-between; padding:15px 6px; border-bottom:1px solid var(--line);}
-    .dropdown{position:static; opacity:1; visibility:visible; transform:none; display:none; border:none; box-shadow:none; background:var(--paper-deep); padding:0 0 0 14px;}
-    li.has-dropdown.open .dropdown{display:block;}
-    .burger{display:flex;}
-  }
-  @media (max-width:900px){
-    .stat-strip .wrap{grid-template-columns:1fr 1fr;}
-    .stat-strip .stat:nth-child(3){border-left:none;}
-    .vm-grid, .proker-list, .kegiatan-grid, .artikel-grid, .form-grid, .mode-switcher, .login-layout, .recap-mini-stats{grid-template-columns:1fr;}
-    .vm-panel.visi{border-right:none; border-bottom:1px solid var(--line-strong);}
-    .galeri-grid{grid-template-columns:repeat(2,1fr);}
-    .galeri-item.tall{grid-row:span 1;}
-    .footer-grid{grid-template-columns:1fr 1fr;}
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MGMP IPS Kota Semarang</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --hijau: #1f4e3d; --emas: #c59b27; --bg: #f4f5f2; --card: #ffffff; --teks: #1f2937; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--teks); }
+    header { background: var(--hijau); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand { font-weight: bold; font-size: 18px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav button { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; background: rgba(255,255,255,0.15); color: #fff; font-weight: 600; }
+    nav button.active { background: var(--emas); color: #111; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .page { display: none; background: var(--card); padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .page.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .btn { margin-top: 14px; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: var(--hijau); color: #fff; }
+    .btn-emas { background: var(--emas); color: #111; }
+    .btn-hapus { background: #b91c1c; color: #fff; padding: 6px 10px; border: none; border-radius: 5px; cursor: pointer; }
+    .notif { margin-top: 14px; padding: 12px 14px; border-radius: 6px; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }
+    .notif.err { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+    .hidden { display: none; }
+    .card-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; }
+    .card-link a { background: var(--hijau); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+  </style>
 </head>
 <body>
-
-<!-- ============ HEADER ============ -->
-<header>
-  <div class="headbar">
-    <a href="#" class="brand" data-page="beranda">
-      <img src="logo-MGMP.jpeg" alt="Logo MGMP IPS SMP Kota Semarang" style="width:42px;height:42px;object-fit:contain;" />
-      <div class="brand-text">
-        <div class="title">MGMP IPS</div>
-        <div class="sub">Kota Semarang</div>
-      </div>
-    </a>
-
-    <nav class="mainnav" id="mainnav">
-      <ul>
-        <li><a href="#" data-page="beranda">Beranda</a></li>
-
-        <li class="has-dropdown">
-          <button class="navtop">Profil <span class="caret"></span></button>
-          <div class="dropdown">
-            <a href="#" data-page="profil" data-sub="struktur">Struktur Organisasi</a>
-            <a href="#" data-page="profil" data-sub="visimisi">Visi &amp; Misi</a>
-            <a href="#" data-page="profil" data-sub="proker">Program Kerja</a>
-          </div>
-        </li>
-
-        <li class="has-dropdown">
-          <button class="navtop">Kegiatan <span class="caret"></span></button>
-          <div class="dropdown">
-            <a href="#" data-page="kegiatan">Semua Kegiatan &amp; Kemitraan</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-bi">Kerja Sama Bank Indonesia</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-ojk">Kerjasama OJK</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-s1">Kerja Sama Prodi S1 IPS UNNES</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-s2">Kerjasama Prodi S2 UNNES</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-tanoto">Kerjasama Tanoto Foundation</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-inveskids">Kerja Sama Inveskids</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-erlangga">Erlangga</a>
-            <a href="#" data-page="kegiatan" data-anchor="k-kejati">Kejati</a>
-          </div>
-        </li>
-
-        <li><a href="#" data-page="artikel">Artikel</a></li>
-        <li><a href="#" data-page="galeri">Galeri</a></li>
-
-        <li class="has-dropdown">
-          <button class="navtop">Download <span class="caret"></span></button>
-          <div class="dropdown">
-            <a href="#" data-page="download" data-sub="kelas7">Perangkat Kelas 7</a>
-            <a href="#" data-page="download" data-sub="kelas8">Perangkat Kelas 8</a>
-            <a href="#" data-page="download" data-sub="kelas9">Perangkat Kelas 9</a>
-            <a href="#" data-page="download" data-sub="asesmen">Soal Asesmen</a>
-            <a href="#" data-page="download" data-sub="media">Media Ajar</a>
-          </div>
-        </li>
-
-        <li><a href="#" data-page="pendaftaran">Pendaftaran</a></li>
-        <li><a href="#" data-page="rekap">Rekap</a></li>
-        <li>
-          <button type="button" class="navtop nav-login-btn" id="navLoginBtn" data-page="login">
-            Login User
-          </button>
-        </li>
-      </ul>
+  <header>
+    <div class="brand">MGMP IPS KOTA SEMARANG</div>
+    <nav>
+      <button id="nav-home" class="active" onclick="showPage('home')">Beranda</button>
+      <button id="nav-daftar" onclick="showPage('daftar')">Pendaftaran</button>
+      <button id="nav-perangkat" onclick="showPage('perangkat')">Perangkat Ajar</button>
+      <button id="nav-rekap" onclick="showPage('rekap')">Rekap</button>
+      <button id="nav-login" onclick="showPage('login')">Akun (Admin)</button>
     </nav>
+  </header>
 
-    <button class="burger" id="burgerBtn" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</header>
+  <main>
+    <!-- BERANDA: Bersih, tanpa tombol Daftar / Rekap / Unduh Perangkat -->
+    <section id="page-home" class="page active">
+      <h2>Selamat Datang di Portal MGMP IPS Kota Semarang</h2>
+      <p>Musyawarah Guru Mata Pelajaran Ilmu Pengetahuan Sosial jenjang SMP Kota Semarang. Gunakan menu di atas untuk mendaftar kegiatan, mengunduh perangkat ajar, atau melihat rekapitulasi.</p>
+    </section>
 
-<main style="position:relative; z-index:1;">
-
-<!-- ============ BERANDA ============ -->
-<div class="page active" id="page-beranda">
-  <div class="marquee-bar" aria-label="Pengumuman Selamat Datang">
-    <div class="marquee-track">
-      <span class="marquee-item">Selamat Datang di WEB MGMP IPS Kota Semarang</span>
-      <span class="marquee-item">Pendaftaran Workshop &amp; Lomba SMP se-Kota Semarang Dibuka</span>
-      <span class="marquee-item">Selamat Datang di WEB MGMP IPS Kota Semarang</span>
-      <span class="marquee-item">Pendaftaran Workshop &amp; Lomba SMP se-Kota Semarang Dibuka</span>
-    </div>
-  </div>
-
-  <section class="hero">
-    <div class="wrap">
-      <div>
-        <div class="eyebrow">6°58′ LS, 110°25′ BT — Semarang, Jawa Tengah</div>
-        <h1>Merajut ruang <em>berpikir</em>,<br>bertukar peta gagasan<br>guru IPS Semarang.</h1>
-        <p class="lead">Musyawarah Guru Mata Pelajaran Ilmu Pengetahuan Sosial Kota Semarang — wadah kolaborasi, pengembangan profesional, dan pemetaan praktik terbaik pembelajaran IPS jenjang SMP se-Kota Semarang.</p>
-        <div class="hero-actions">
-          <button class="btn btn-solid" data-page="pendaftaran">Daftar Workshop / Lomba →</button>
-          <button class="btn btn-contour" data-page="rekap">Lihat Rekap Peserta</button>
-          <button class="btn" data-page="download">Unduh Perangkat Ajar</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="stat-strip">
-    <div class="wrap">
-      <div class="stat"><div class="num">8</div><div class="label">Mitra Kerja Sama</div></div>
-      <div class="stat"><div class="num">3</div><div class="label">Jenjang Perangkat Ajar</div></div>
-      <div class="stat"><div class="num" id="homeRecapCount">0</div><div class="label">Data Pendaftaran Tercatat</div></div>
-      <div class="stat"><div class="num">150+</div><div class="label">Sekolah Terhubung</div></div>
-    </div>
-  </div>
-
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Peta Kegiatan</div>
-        <h2>Kemitraan yang membentang lintas lembaga.</h2>
-        <p>Dari literasi keuangan bersama Bank Indonesia dan OJK, hingga pengembangan akademik bersama UNNES — berikut sorotan program kolaborasi MGMP IPS Kota Semarang.</p>
-      </div>
-      <div class="home-gallery-box" style="margin-bottom:44px;">
-        <div class="home-slide-stage" id="homeSlideStage">
-          <div class="home-slide active">
-            <img src="kegiatan-workshop.png" alt="Workshop Refleksi dan Penyelarasan IKM">
-            <div class="home-slide-caption">01 / 05 — Workshop Refleksi dan Penyelarasan IKM</div>
+    <!-- PENDAFTARAN: Khusus form & bukti PDF -->
+    <section id="page-daftar" class="page">
+      <h2>Pendaftaran Kegiatan MGMP IPS</h2>
+      <form id="formDaftar">
+        <div class="grid">
+          <div>
+            <label>Jenis Kegiatan *</label>
+            <select id="jenis" required onchange="toggleJenisForm()">
+              <option value="workshop">Workshop</option>
+              <option value="lomba">Lomba SMP</option>
+            </select>
           </div>
-          <div class="home-slide">
-            <img src="kerjasama-bi-olimpiade.png" alt="Kerjasama Bank Indonesia Olimpiade CBP Rupiah">
-            <div class="home-slide-caption">02 / 05 — Kolaborasi Bank Indonesia: Olimpiade CBP Rupiah</div>
+          <div>
+            <label>Nama Kegiatan *</label>
+            <select id="kegiatan" required>
+              <option value="Workshop Implementasi Kurikulum Merdeka & Literasi IPS">Workshop Implementasi Kurikulum Merdeka &amp; Literasi IPS</option>
+              <option value="Lomba Cerdas Cermat IPS Tingkat SMP Kota Semarang">Lomba Cerdas Cermat IPS Tingkat SMP Kota Semarang</option>
+            </select>
           </div>
-          <div class="home-slide">
-            <img src="kerjasama-bi-fgd.png" alt="FGD Penyusunan Materi Ajar Edukasi Rupiah Bank Indonesia">
-            <div class="home-slide-caption">03 / 05 — FGD Penyusunan Materi Ajar Edukasi Rupiah bersama BI</div>
+          <div>
+            <label>Asal Sekolah *</label>
+            <input id="asal_sekolah" required placeholder="Contoh: SMP Negeri 40 Semarang" />
           </div>
-          <div class="home-slide">
-            <img src="kerjasama-s2-unnes.png" alt="Kerjasama Prodi S2 UNNES Literasi AI">
-            <div class="home-slide-caption">04 / 05 — Kolaborasi Prodi S2 UNNES: Penguatan Literasi AI &amp; Eco-Digital Board Games</div>
+          <div>
+            <label>Nama Peserta / Guru Pendamping *</label>
+            <input id="nama_penanggung_jawab" required placeholder="Contoh: Budi Santoso, S.Pd." />
           </div>
-          <div class="home-slide">
-            <img src="kerjasama-unnes-ppl.png" alt="Evaluasi Pelaksanaan PPL PPG bersama UNNES">
-            <div class="home-slide-caption">05 / 05 — Evaluasi Pelaksanaan PPL PPG Prajabatan bersama UNNES</div>
+          <div>
+            <label>NIP (atau "-" jika belum/non-ASN)</label>
+            <input id="nip" value="-" />
           </div>
-        </div>
-        <div class="home-slide-controls">
-          <button type="button" class="slide-btn" id="prevSlideBtn">← Prev</button>
-          <div class="slide-dots" id="homeSlideDots"></div>
-          <button type="button" class="slide-btn" id="nextSlideBtn">Next →</button>
-        </div>
-      </div>
-
-      <div class="kegiatan-grid">
-        <div class="kegiatan-card">
-          <div class="mark">BI</div>
-          <h4>Kerja Sama Bank Indonesia</h4>
-          <p>Edukasi ekonomi &amp; keuangan, kunjungan belajar ke Kantor Perwakilan BI Jawa Tengah.</p>
-          <div class="status">Aktif</div>
-        </div>
-        <div class="kegiatan-card">
-          <div class="mark">S2</div>
-          <h4>Kerjasama Prodi S2 UNNES</h4>
-          <p>Pendampingan riset dan penulisan karya ilmiah bagi guru IPS.</p>
-          <div class="status">Aktif</div>
-        </div>
-        <div class="kegiatan-card">
-          <div class="mark">TF</div>
-          <h4>Tanoto Foundation</h4>
-          <p>Pelatihan pembelajaran aktif dan kepemimpinan pembelajaran (PINTAR).</p>
-          <div class="status">Aktif</div>
-        </div>
-      </div>
-      <div style="text-align:center; margin-top:36px;">
-        <button class="btn" data-page="kegiatan">Lihat Semua Kegiatan →</button>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ PROFIL ============ -->
-<div class="page" id="page-profil">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Profil Organisasi</div>
-        <h2>Siapa kami, dan ke mana arah kami menuju.</h2>
-      </div>
-
-      <div class="subnav-tabs" id="profilTabs">
-        <button data-sub="struktur" class="active">Struktur Organisasi</button>
-        <button data-sub="visimisi">Visi &amp; Misi</button>
-        <button data-sub="proker">Program Kerja</button>
-      </div>
-
-      <div class="subpage active" id="sub-struktur">
-        <p style="color:var(--ink-soft); font-size:14.5px; max-width:60ch; margin-bottom:34px;">Susunan pengurus MGMP IPS Kota Semarang masa bakti berjalan.</p>
-        <div class="org-chart">
-          <div class="org-node primary"><div class="role">Pembina</div><div class="name">Dinas Pendidikan Kota Semarang</div></div>
-          <div class="connector"></div>
-          <div class="org-node primary"><div class="role">Ketua MGMP</div><div class="name">Zabidi Agus Winanto, S.Pd., M.Si</div></div>
-          <div class="connector"></div>
-          <div class="org-row">
-            <div class="org-node"><div class="role">Wakil Ketua</div><div class="name">Kurniawan Sutrisnadi, M.Pd</div></div>
-            <div class="org-node"><div class="role">Sekretaris</div><div class="name">Maskuri, S.Pd. &amp; Rossita Wulansari, S.Pd.</div></div>
-            <div class="org-node"><div class="role">Bendahara</div><div class="name">Ririn Dwi Astuti, S.Pd., M.Pd. &amp; Yatmini, M.Pd.</div></div>
-          </div>
-          <div class="connector"></div>
-          <div class="org-row">
-            <div class="org-node"><div class="role">Kurikulum</div><div class="name">Taryadi, M.Pd.</div></div>
-            <div class="org-node"><div class="role">Kegiatan</div><div class="name">Muhamad Khusaini, S.Pd.</div></div>
-            <div class="org-node"><div class="role">Kemitraan</div><div class="name">Agliena Nurhayati, S.E., S.Pd. &amp; Heni Suprianti, S.Pd.</div></div>
-            <div class="org-node"><div class="role">Publikasi</div><div class="name">Wawan Heriyanto, S.Pd. &amp; Lilia Israwati, S.Pd.</div></div>
-            <div class="org-node"><div class="role">Humas</div><div class="name">Dwi Ratnasari, M.Pd. &amp; Ari Ismiyati, SE</div></div>
-            <div class="org-node"><div class="role">Litbang &amp; Asesmen</div><div class="name">Ari Ismiyati, SE</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="subpage" id="sub-visimisi">
-        <div class="vm-grid">
-          <div class="vm-panel visi">
-            <div class="eyebrow">Visi</div>
-            <p class="big">"Menjadi wadah kolaborasi guru IPS yang profesional, inovatif, dan berdaya saing dalam mewujudkan pembelajaran IPS yang bermakna bagi peserta didik di Kota Semarang."</p>
-          </div>
-          <div class="vm-panel misi">
-            <div class="eyebrow">Misi</div>
-            <ol>
-              <li>Meningkatkan kompetensi pedagogik dan profesional guru IPS secara berkelanjutan.</li>
-              <li>Mengembangkan perangkat pembelajaran dan asesmen yang kontekstual dan mutakhir.</li>
-              <li>Membangun jejaring kemitraan dengan lembaga, industri, dan perguruan tinggi.</li>
-              <li>Mendorong inovasi pembelajaran berbasis literasi, numerasi, dan teknologi.</li>
-              <li>Menumbuhkan budaya berbagi praktik baik antarsekolah se-Kota Semarang.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-
-      <div class="subpage" id="sub-proker">
-        <div class="proker-list">
-          <div class="proker-item"><div class="tag">Rutin</div><h4>Pertemuan Bulanan MGMP</h4><p>Forum diskusi rutin membahas isu kurikulum, tantangan kelas, dan pemutakhiran materi ajar.</p></div>
-          <div class="proker-item"><div class="tag">Pelatihan</div><h4>Workshop Penyusunan Modul Ajar</h4><p>Pendampingan penyusunan ATP, modul ajar, dan asesmen berbasis Kurikulum Merdeka.</p></div>
-          <div class="proker-item"><div class="tag">Pelatihan</div><h4>In House Training (IHT)</h4><p>Pelatihan internal tematik: literasi keuangan, media digital, dan asesmen literasi-numerasi.</p></div>
-          <div class="proker-item"><div class="tag">Kemitraan</div><h4>MGMP Goes to Campus &amp; Lembaga</h4><p>Kunjungan belajar dan kegiatan bersama BI, OJK, UNNES, Tanoto Foundation, dan mitra lain.</p></div>
-          <div class="proker-item"><div class="tag">Publikasi</div><h4>Diseminasi Praktik Baik</h4><p>Penerbitan artikel, dokumentasi kegiatan, dan berbagi media ajar antaranggota.</p></div>
-          <div class="proker-item"><div class="tag">Kompetisi</div><h4>Lomba &amp; Apresiasi Guru IPS</h4><p>Ajang apresiasi inovasi pembelajaran dan karya ilmiah guru IPS se-Kota Semarang.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ KEGIATAN ============ -->
-<div class="page" id="page-kegiatan">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Kegiatan &amp; Kemitraan</div>
-        <h2>Delapan jalur kolaborasi lintas lembaga.</h2>
-        <p>MGMP IPS Kota Semarang membangun kemitraan strategis untuk memperkaya sumber belajar dan wawasan guru maupun siswa.</p>
-      </div>
-
-      <div class="kegiatan-grid">
-        <div class="kegiatan-card" id="k-bi"><div class="mark">01</div><h4>Kerja Sama Bank Indonesia</h4><p>Edukasi ekonomi dan keuangan, program cinta rupiah, serta kunjungan edukatif ke Kantor Perwakilan Bank Indonesia Provinsi Jawa Tengah.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-ojk"><div class="mark">02</div><h4>Kerjasama OJK</h4><p>Program literasi dan inklusi keuangan, sosialisasi jasa keuangan syariah, serta pelatihan Duta Literasi Keuangan bagi siswa.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-s1"><div class="mark">03</div><h4>Kerja Sama Prodi S1 IPS UNNES</h4><p>Kolaborasi PPL mahasiswa, penelitian tindakan kelas bersama, dan seminar pendidikan IPS terkini.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-s2"><div class="mark">04</div><h4>Kerjasama Prodi S2 UNNES</h4><p>Pendampingan penulisan karya ilmiah dan publikasi, serta seminar akademik jenjang pascasarjana.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-tanoto"><div class="mark">05</div><h4>Kerjasama Tanoto Foundation</h4><p>Pelatihan pembelajaran aktif dan kepemimpinan pembelajaran melalui program PINTAR.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-inveskids"><div class="mark">06</div><h4>Kerja Sama Inveskids</h4><p>Edukasi investasi dan literasi keuangan untuk siswa melalui pendekatan gamifikasi dan simulasi.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-erlangga"><div class="mark">07</div><h4>Erlangga</h4><p>Penyediaan buku ajar, bedah kurikulum, dan pelatihan pemanfaatan media ajar digital penerbit.</p><div class="status">Aktif</div></div>
-        <div class="kegiatan-card" id="k-kejati"><div class="mark">08</div><h4>Kejati</h4><p>Program literasi antikorupsi.</p><div class="status">Aktif</div></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ ARTIKEL ============ -->
-<div class="page" id="page-artikel">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Artikel</div>
-        <h2>Catatan lapangan dari ruang kelas IPS.</h2>
-        <p>Tulisan seputar strategi pembelajaran, refleksi kegiatan, dan wawasan kebijakan pendidikan IPS.</p>
-      </div>
-      <div class="artikel-grid">
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#3F6357,#1F2D3D);"></div><div class="artikel-body"><div class="artikel-cat">Pedagogi</div><h4>Strategi Pembelajaran IPS Berbasis Proyek di Kelas 7</h4><p>Menerapkan pembelajaran berbasis proyek untuk menumbuhkan kepekaan sosial siswa terhadap isu lingkungan sekitar.</p><div class="artikel-meta"><span>12 Jul 2026</span><a href="#">Baca →</a></div></div></article>
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#B07C31,#8C5F22);"></div><div class="artikel-body"><div class="artikel-cat">Literasi Keuangan</div><h4>Mengintegrasikan Literasi Keuangan dalam Pembelajaran IPS</h4><p>Belajar dari kemitraan bersama OJK dan Bank Indonesia untuk membumikan konsep keuangan di kelas.</p><div class="artikel-meta"><span>28 Jun 2026</span><a href="#">Baca →</a></div></div></article>
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#A63D40,#1F2D3D);"></div><div class="artikel-body"><div class="artikel-cat">Asesmen</div><h4>Menyongsong Asesmen Nasional: Catatan untuk Guru IPS</h4><p>Tips menyusun soal literasi membaca dan numerasi kontekstual dari materi geografi dan sejarah.</p><div class="artikel-meta"><span>15 Jun 2026</span><a href="#">Baca →</a></div></div></article>
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#1F2D3D,#3F6357);"></div><div class="artikel-body"><div class="artikel-cat">Teknologi</div><h4>Pemanfaatan Peta Digital dalam Pembelajaran Geografi</h4><p>Mengenalkan Google Earth dan peta interaktif sebagai media eksplorasi ruang bagi siswa SMP.</p><div class="artikel-meta"><span>2 Jun 2026</span><a href="#">Baca →</a></div></div></article>
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#8C5F22,#A63D40);"></div><div class="artikel-body"><div class="artikel-cat">Kegiatan</div><h4>Refleksi Kunjungan Edukasi ke Kantor Bank Indonesia</h4><p>Catatan perjalanan belajar bersama siswa dan guru dalam program cinta rupiah dan pengendalian inflasi.</p><div class="artikel-meta"><span>20 Mei 2026</span><a href="#">Baca →</a></div></div></article>
-        <article class="artikel-card"><div class="artikel-thumb" style="background:linear-gradient(135deg,#3F6357,#B07C31);"></div><div class="artikel-body"><div class="artikel-cat">Kurikulum</div><h4>Menyusun Modul Ajar IPS yang Kontekstual dengan Semarang</h4><p>Menghadirkan Kota Lama, Lawang Sewu, dan sejarah maritim Semarang ke dalam bahan ajar sejarah lokal.</p><div class="artikel-meta"><span>4 Mei 2026</span><a href="#">Baca →</a></div></div></article>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ GALERI ============ -->
-<div class="page" id="page-galeri">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Galeri</div>
-        <h2>Jejak dokumentasi kegiatan.</h2>
-        <p>Kumpulan momen dari workshop, kunjungan kemitraan, dan pertemuan rutin MGMP.</p>
-      </div>
-      <div class="galeri-grid">
-        <div class="galeri-item tall has-photo" style="background:#3F6357;"><img class="galeri-photo" src="kegiatan-workshop.png" alt="Workshop Refleksi dan Penyelarasan IKM"><div class="caption">Workshop Refleksi &amp; Penyelarasan IKM</div></div>
-        <div class="galeri-item has-photo" style="background:#B07C31;"><img class="galeri-photo" src="kerjasama-bi-olimpiade.png" alt="Kerjasama Bank Indonesia Olimpiade CBP Rupiah"><div class="caption">Kerjasama BI — Olimpiade CBP Rupiah</div></div>
-        <div class="galeri-item has-photo" style="background:#1F2D3D;"><img class="galeri-photo" src="kerjasama-bi-fgd.png" alt="FGD Penyusunan Materi Ajar Edukasi Rupiah"><div class="caption">FGD Materi Ajar Edukasi Rupiah (BI)</div></div>
-        <div class="galeri-item has-photo" style="background:#A63D40;"><img class="galeri-photo" src="kerjasama-s2-unnes.png" alt="Kerjasama Prodi S2 UNNES"><div class="caption">Pengabdian S2 UNNES — Literasi AI</div></div>
-        <div class="galeri-item has-photo" style="background:#5C8577;"><img class="galeri-photo" src="kerjasama-unnes-ppl.png" alt="Evaluasi PPL PPG UNNES"><div class="caption">Evaluasi PPL PPG Bersama UNNES</div></div>
-        <div class="galeri-item tall" style="background:#8C5F22;"><div class="caption">Edukasi Literasi Keuangan OJK</div></div>
-        <div class="galeri-item" style="background:#1F2D3D;"><div class="caption">Pelatihan Tanoto Foundation</div></div>
-        <div class="galeri-item" style="background:#3F6357;"><div class="caption">Bedah Buku Bersama Erlangga</div></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ DOWNLOAD ============ -->
-<div class="page" id="page-download">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Pusat Unduhan</div>
-        <h2>Perangkat ajar, siap dipakai di kelas.</h2>
-        <p>Kumpulan perangkat pembelajaran, soal asesmen, dan media ajar hasil kolaborasi anggota MGMP IPS Kota Semarang.</p>
-      </div>
-
-      <div class="dl-tabs" id="dlTabs">
-        <button data-sub="kelas7" class="active">Perangkat Kelas 7</button>
-        <button data-sub="kelas8">Perangkat Kelas 8</button>
-        <button data-sub="kelas9">Perangkat Kelas 9</button>
-        <button data-sub="asesmen">Soal Asesmen</button>
-        <button data-sub="media">Media Ajar</button>
-      </div>
-
-      <div class="dl-subpage active" id="dl-kelas7">
-        <div class="dl-group">
-          <h4>Perangkat Semester 1</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Perangkat Pembelajaran Kelas 7 <span class="meta">2.4 MB</span></div><a class="dl-btn" data-dl-id="k7-s1-modul-1" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 7 — Bab 2: Keragaman Lingkungan Alam <span class="meta">2.1 MB</span></div><a class="dl-btn" data-dl-id="k7-s1-modul-2" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">XLSX</span> Prota &amp; Promes Kelas 7 <span class="meta">340 KB</span></div><a class="dl-btn" data-dl-id="k7-s1-prota" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Alur Tujuan Pembelajaran (ATP) Kelas 7 <span class="meta">560 KB</span></div><a class="dl-btn" data-dl-id="k7-s1-atp" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Perangkat Semester 2</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 7 — Bab 3: Potensi Ekonomi Lingkungan <span class="meta">2.6 MB</span></div><a class="dl-btn" data-dl-id="k7-s2-modul-3" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 7 — Bab 4: Kehidupan Sosial Masyarakat <span class="meta">2.3 MB</span></div><a class="dl-btn" data-dl-id="k7-s2-modul-4" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) <span class="meta">410 KB</span></div><a class="dl-btn" data-dl-id="k7-s2-kktp" href="#">Unduh</a></div>
-        </div>
-      </div>
-
-      <div class="dl-subpage" id="dl-kelas8">
-        <div class="dl-group">
-          <h4>Perangkat Semester 1</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Perangkat Pembelajaran Kelas 8<span class="meta">2.5 MB</span></div><a class="dl-btn" data-dl-id="k8-s1-modul-1" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 8 — Bab 2: Perubahan Sosial &amp; Globalisasi <span class="meta">2.2 MB</span></div><a class="dl-btn" data-dl-id="k8-s1-modul-2" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">XLSX</span> Prota &amp; Promes Kelas 8 <span class="meta">330 KB</span></div><a class="dl-btn" data-dl-id="k8-s1-prota" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Perangkat Semester 2</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 8 — Bab 3: Kesadaran Nasional Pergerakan Kemerdekaan <span class="meta">2.7 MB</span></div><a class="dl-btn" data-dl-id="k8-s2-modul-3" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Alur Tujuan Pembelajaran (ATP) Kelas 8 <span class="meta">540 KB</span></div><a class="dl-btn" data-dl-id="k8-s2-atp" href="#">Unduh</a></div>
-        </div>
-      </div>
-
-      <div class="dl-subpage" id="dl-kelas9">
-        <div class="dl-group">
-          <h4>Perangkat Semester 1</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Perangkat Pembelajaran Kelas 9 <span class="meta">2.6 MB</span></div><a class="dl-btn" data-dl-id="k9-s1-modul-1" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 9 — Bab 2: Perang Dunia &amp; Kemerdekaan Indonesia <span class="meta">2.9 MB</span></div><a class="dl-btn" data-dl-id="k9-s1-modul-2" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">XLSX</span> Prota &amp; Promes Kelas 9 <span class="meta">345 KB</span></div><a class="dl-btn" data-dl-id="k9-s1-prota" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Perangkat Semester 2 &amp; Persiapan Kelulusan</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Modul Ajar IPS Kelas 9 — Bab 3: Kerja Sama Antarnegara <span class="meta">2.4 MB</span></div><a class="dl-btn" data-dl-id="k9-s2-modul-3" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Kisi-Kisi Ujian Sekolah IPS Kelas 9 <span class="meta">480 KB</span></div><a class="dl-btn" data-dl-id="k9-s2-kisi" href="#">Unduh</a></div>
-        </div>
-      </div>
-
-      <div class="dl-subpage" id="dl-asesmen">
-        <div class="dl-group">
-          <h4>Asesmen Sumatif</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Soal Sumatif Tengah Semester IPS Kelas 7 <span class="meta">610 KB</span></div><a class="dl-btn" data-dl-id="asesmen-sts-7" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Soal Sumatif Akhir Semester IPS Kelas 8 <span class="meta">720 KB</span></div><a class="dl-btn" data-dl-id="asesmen-sas-8" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Soal Sumatif Akhir Semester IPS Kelas 9 <span class="meta">700 KB</span></div><a class="dl-btn" data-dl-id="asesmen-sas-9" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Asesmen Formatif &amp; Diagnostik</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">DOCX</span> Bank Soal Formatif Harian IPS (Semua Jenjang) <span class="meta">1.1 MB</span></div><a class="dl-btn" data-dl-id="asesmen-formatif" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Asesmen Diagnostik Awal Tahun Ajaran <span class="meta">390 KB</span></div><a class="dl-btn" data-dl-id="asesmen-diagnostik" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Simulasi Asesmen Nasional</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Latihan Literasi Membaca Berbasis Konteks IPS <span class="meta">650 KB</span></div><a class="dl-btn" data-dl-id="asesmen-literasi" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> Latihan Numerasi Terintegrasi Materi Ekonomi <span class="meta">580 KB</span></div><a class="dl-btn" data-dl-id="asesmen-numerasi" href="#">Unduh</a></div>
-        </div>
-      </div>
-
-      <div class="dl-subpage" id="dl-media">
-        <div class="dl-group">
-          <h4>Media Presentasi</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PPTX</span> Slide Interaktif — Peta &amp; Kondisi Geografis Indonesia <span class="meta">5.2 MB</span></div><a class="dl-btn" data-dl-id="media-pptx-geo" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PPTX</span> Slide Interaktif — Sejarah Pergerakan Nasional <span class="meta">4.8 MB</span></div><a class="dl-btn" data-dl-id="media-pptx-sej" href="#">Unduh</a></div>
-        </div>
-        <div class="dl-group">
-          <h4>Lembar Kerja &amp; Video</h4>
-          <div class="dl-row"><div class="dl-name"><span class="ext">PDF</span> LKPD Interaktif — Aktivitas Ekonomi Masyarakat Pesisir <span class="meta">1.4 MB</span></div><a class="dl-btn" data-dl-id="media-lkpd-ekonomi" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">MP4</span> Video Pembelajaran — Mengenal Kota Lama Semarang <span class="meta">Tautan Drive</span></div><a class="dl-btn" data-dl-id="media-mp4-kotalama" href="#">Unduh</a></div>
-          <div class="dl-row"><div class="dl-name"><span class="ext">MP4</span> Video Pembelajaran — Simulasi Inflasi Sederhana <span class="meta">Tautan Drive</span></div><a class="dl-btn" data-dl-id="media-mp4-inflasi" href="#">Unduh</a></div>
-        </div>
-      </div>
-
-      <div class="dl-note">Catatan: Jika gagal dalam proses download silahkan Hubungi Admin MGMP IPS Kota Semarang Wa. 088224126299.</div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ PENDAFTARAN DINAMIS (WORKSHOP & LOMBA SMP) ============ -->
-<div class="page" id="page-pendaftaran">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Form Pendaftaran Dinamis</div>
-        <h2>Pendaftaran Workshop &amp; Lomba SMP.</h2>
-        <p>Pilih jenis kegiatan di bawah ini. Kolom form akan menyesuaikan otomatis antara pendaftaran peserta <strong>Workshop</strong> dan pendaftaran tim <strong>Lomba SMP (1 Guru Pendamping + 3 Siswa)</strong>.</p>
-      </div>
-
-      <div class="panel-card">
-        <div class="mode-switcher" role="tablist" aria-label="Pilih Jenis Pendaftaran">
-          <button type="button" class="mode-btn active" id="modeWorkshopBtn" data-mode="workshop">
-            <span class="m-tag">Mode 01 • Guru / Peserta</span>
-            <span class="m-title">Pendaftaran Workshop</span>
-            <span class="m-desc">Nama Peserta, NIP, Asal Sekolah, Alamat, dan No. HP/WA.</span>
-          </button>
-          <button type="button" class="mode-btn" id="modeLombaBtn" data-mode="lomba">
-            <span class="m-tag">Mode 02 • Tingkat SMP se-Kota Semarang</span>
-            <span class="m-title">Pendaftaran Lomba SMP</span>
-            <span class="m-desc">Nama Sekolah + 1 Guru Pendamping + 3 Siswa (Nama Siswa, NISN, Kelas).</span>
-          </button>
-        </div>
-
-        <div class="alert-box" id="regAlertBox"></div>
-
-        <form id="dynamicRegForm" novalidate>
-          <input type="hidden" id="regEventType" value="workshop">
-
-          <div class="form-section-box">
-            <div class="form-section-title">Informasi Kegiatan</div>
-            <div class="form-grid">
-              <div class="form-group full">
-                <label for="eventSelect">Nama Kegiatan *</label>
-                <select id="eventSelect" required></select>
-              </div>
-            </div>
-          </div>
-
-          <!-- WORKSHOP -->
-          <div id="workshopFields" class="form-section-box">
-            <div class="form-section-title">Data Peserta Workshop</div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="wsNama">Nama Peserta *</label>
-                <input type="text" id="wsNama" placeholder="Contoh: Budi Santoso, S.Pd." data-req-ws="1">
-              </div>
-              <div class="form-group">
-                <label for="wsNip">NIP (atau "-" jika belum/non-ASN)</label>
-                <input type="text" id="wsNip" placeholder="Contoh: 198505122010011002">
-              </div>
-              <div class="form-group">
-                <label for="wsSekolah">Asal Sekolah *</label>
-                <input type="text" id="wsSekolah" placeholder="Contoh: SMP Negeri 40 Semarang" data-req-ws="1">
-              </div>
-              <div class="form-group">
-                <label for="wsHp">No. HP / WA *</label>
-                <input type="tel" id="wsHp" placeholder="Contoh: 081234567890" data-req-ws="1">
-              </div>
-              <div class="form-group full">
-                <label for="wsAlamat">Alamat *</label>
-                <textarea id="wsAlamat" rows="2" placeholder="Alamat lengkap peserta / domisili" data-req-ws="1"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- LOMBA SMP (1 GURU PENDAMPING + 3 SISWA) -->
-          <div id="lombaFields" style="display:none;">
-            <div class="form-section-box">
-              <div class="form-section-title">Identitas Sekolah Peserta Lomba (SMP se-Kota Semarang)</div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="lombaSekolah">Nama Sekolah (SMP) *</label>
-                  <input type="text" id="lombaSekolah" placeholder="Contoh: SMP Negeri 12 Semarang" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="lombaAlamatSekolah">Alamat Sekolah</label>
-                  <input type="text" id="lombaAlamatSekolah" placeholder="Alamat sekolah di Kota Semarang">
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section-box">
-              <div class="form-section-title">Data Guru Pendamping (1 Orang)</div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="guruNama">Nama Guru Pendamping *</label>
-                  <input type="text" id="guruNama" placeholder="Nama lengkap &amp; gelar guru" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="guruNip">NIP / NUPTK Guru</label>
-                  <input type="text" id="guruNip" placeholder="NIP atau NUPTK">
-                </div>
-                <div class="form-group">
-                  <label for="guruHp">No. HP / WA Guru Pendamping *</label>
-                  <input type="tel" id="guruHp" placeholder="08xxxxxxxxxx" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="guruEmail">Email Guru Pendamping</label>
-                  <input type="email" id="guruEmail" placeholder="guru@sekolah.sch.id">
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section-box">
-              <div class="form-section-title">Data Siswa Peserta Lomba — Siswa 1</div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="s1Nama">Nama Siswa 1 *</label>
-                  <input type="text" id="s1Nama" placeholder="Nama lengkap siswa ke-1" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s1Nisn">NISN Siswa 1 *</label>
-                  <input type="text" id="s1Nisn" placeholder="10 digit NISN" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s1Kelas">Kelas Siswa 1 *</label>
-                  <select id="s1Kelas" data-req-lomba="1">
-                    <option value="">-- Pilih Kelas --</option>
-                    <option value="Kelas 7">Kelas 7</option>
-                    <option value="Kelas 8">Kelas 8</option>
-                    <option value="Kelas 9">Kelas 9</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section-box">
-              <div class="form-section-title">Data Siswa Peserta Lomba — Siswa 2</div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="s2Nama">Nama Siswa 2 *</label>
-                  <input type="text" id="s2Nama" placeholder="Nama lengkap siswa ke-2" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s2Nisn">NISN Siswa 2 *</label>
-                  <input type="text" id="s2Nisn" placeholder="10 digit NISN" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s2Kelas">Kelas Siswa 2 *</label>
-                  <select id="s2Kelas" data-req-lomba="1">
-                    <option value="">-- Pilih Kelas --</option>
-                    <option value="Kelas 7">Kelas 7</option>
-                    <option value="Kelas 8">Kelas 8</option>
-                    <option value="Kelas 9">Kelas 9</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section-box">
-              <div class="form-section-title">Data Siswa Peserta Lomba — Siswa 3</div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="s3Nama">Nama Siswa 3 *</label>
-                  <input type="text" id="s3Nama" placeholder="Nama lengkap siswa ke-3" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s3Nisn">NISN Siswa 3 *</label>
-                  <input type="text" id="s3Nisn" placeholder="10 digit NISN" data-req-lomba="1">
-                </div>
-                <div class="form-group">
-                  <label for="s3Kelas">Kelas Siswa 3 *</label>
-                  <select id="s3Kelas" data-req-lomba="1">
-                    <option value="">-- Pilih Kelas --</option>
-                    <option value="Kelas 7">Kelas 7</option>
-                    <option value="Kelas 8">Kelas 8</option>
-                    <option value="Kelas 9">Kelas 9</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
-            <button type="submit" class="btn btn-solid">Kirim Pendaftaran →</button>
-            <button type="reset" class="btn" id="resetRegBtn">Kosongkan Form</button>
-            <button type="button" class="btn btn-contour" data-page="rekap">Buka Rekap Pendaftaran</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ REKAP PENDAFTARAN PESERTA ============ -->
-<div class="page" id="page-rekap">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Dashboard Rekap</div>
-        <h2>Rekap Pendaftaran Peserta.</h2>
-        <p>Data siswa pada Lomba SMP dipisah per kolom (<strong>Siswa 1</strong>, <strong>Siswa 2</strong>, <strong>Siswa 3</strong>) berisi Nama Siswa, NISN, dan Kelas. Geser tabel ke kanan jika diperlukan.</p>
-      </div>
-
-      <div class="panel-card">
-        <div class="recap-mini-stats">
-          <div class="mini-stat"><div class="k">Total Pendaftaran</div><div class="v" id="statTotalReg">0</div></div>
-          <div class="mini-stat"><div class="k">Peserta Workshop</div><div class="v" id="statWorkshopReg">0</div></div>
-          <div class="mini-stat"><div class="k">Tim Lomba SMP (Guru + 3 Siswa)</div><div class="v" id="statLombaReg">0</div></div>
-        </div>
-
-        <div class="recap-toolbar">
-          <div class="recap-filters" id="recapFilterChips">
-            <button type="button" class="filter-chip active" data-filter="all">Semua</button>
-            <button type="button" class="filter-chip" data-filter="workshop">Workshop</button>
-            <button type="button" class="filter-chip" data-filter="lomba">Lomba SMP</button>
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="recapSearch" placeholder="Cari nama, sekolah, NISN, kode..." style="padding:8px 12px; border:1px solid var(--line-strong); background:var(--paper); border-radius:var(--radius); font-size:13px; min-width:230px;">
-            <button type="button" class="btn btn-sm btn-contour" id="exportCsvBtn">Export CSV</button>
-            <button type="button" class="btn btn-sm" data-page="pendaftaran">+ Input Baru</button>
+          <div>
+            <label>No. HP / WA *</label>
+            <input id="kontak" required placeholder="08xxxxxxxxxx" />
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table class="recap-table">
-            <thead>
-              <tr>
-                <th>Kode</th>
-                <th>Jenis</th>
-                <th>Kegiatan</th>
-                <th>Asal Sekolah</th>
-                <th>Peserta / Guru Pendamping</th>
-                <th>Kontak WA</th>
-                <th>Siswa 1<br><span style="font-weight:400;font-size:9.5px;">(Nama • NISN • Kelas)</span></th>
-                <th>Siswa 2<br><span style="font-weight:400;font-size:9.5px;">(Nama • NISN • Kelas)</span></th>
-                <th>Siswa 3<br><span style="font-weight:400;font-size:9.5px;">(Nama • NISN • Kelas)</span></th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="recapTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ============ LOGIN USER ============ -->
-<div class="page" id="page-login">
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head">
-        <div class="eyebrow">Akses Pengguna</div>
-        <h2>Login User MGMP IPS.</h2>
-        <p>Masuk menggunakan akun <strong>Supabase Auth</strong> yang sudah terdaftar di dashboard Supabase untuk mengelola rekap pendaftaran.</p>
-      </div>
-
-      <div class="login-layout">
-        <div class="panel-card">
-          <div class="form-section-title">Form Login User</div>
-          <div class="alert-box" id="loginAlertBox"></div>
-
-          <form id="loginForm">
-            <div class="form-grid">
-              <div class="form-group full">
-                <label for="loginEmail">Email *</label>
-                <input type="email" id="loginEmail" required placeholder="contoh: panitia@mgmpips-semarang.id">
-              </div>
-              <div class="form-group full">
-                <label for="loginPassword">Kata Sandi *</label>
-                <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi">
-              </div>
-            </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
-              <button type="submit" class="btn btn-solid">Masuk Sekarang →</button>
-              <button type="button" class="btn" id="quickDemoPanitiaBtn">Reset Form Login</button>
-            </div>
-          </form>
+        <div id="blokSiswa" class="hidden">
+          <h3>Data 3 Siswa Peserta Lomba</h3>
+          <div class="grid">
+            <div><label>Siswa 1 - Nama</label><input id="s1_nama" /></div>
+            <div><label>Siswa 1 - NISN</label><input id="s1_nisn" /></div>
+            <div><label>Siswa 1 - Kelas</label><input id="s1_kelas" /></div>
+            <div><label>Siswa 2 - Nama</label><input id="s2_nama" /></div>
+            <div><label>Siswa 2 - NISN</label><input id="s2_nisn" /></div>
+            <div><label>Siswa 2 - Kelas</label><input id="s2_kelas" /></div>
+            <div><label>Siswa 3 - Nama</label><input id="s3_nama" /></div>
+            <div><label>Siswa 3 - NISN</label><input id="s3_nisn" /></div>
+            <div><label>Siswa 3 - Kelas</label><input id="s3_kelas" /></div>
+          </div>
         </div>
 
-        <div class="panel-card" id="sessionInfoCard">
-          <div class="form-section-title">Status Sesi Pengguna</div>
-          <div id="sessionStatusContent"></div>
-        </div>
+        <button type="submit" class="btn">Kirim Pendaftaran</button>
+        <button id="btnDownloadPdf" type="button" class="btn btn-emas hidden" onclick="downloadLastBuktiPDF()">Unduh Bukti Pendaftaran (PDF)</button>
+      </form>
+      <div id="notifDaftar" class="notif hidden"></div>
+    </section>
+
+    <!-- PERANGKAT AJAR: Khusus tombol unduh perangkat -->
+    <section id="page-perangkat" class="page">
+      <h2>Perangkat Ajar MGMP IPS</h2>
+      <div class="card-link">
+        <div><strong>Modul Ajar &amp; LKPD Kurikulum Merdeka (Kelas 7–9)</strong><br /><small>Dokumen siap pakai untuk pembelajaran IPS.</small></div>
+        <a href="https://drive.google.com/" target="_blank" rel="noopener">Unduh Perangkat Ajar</a>
       </div>
-    </div>
-  </section>
-</div>
+    </section>
 
-</main>
-
-<!-- ============ FOOTER ============ -->
-<footer>
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <div class="foot-brand">MGMP IPS Kota Semarang</div>
-        <p>Musyawarah Guru Mata Pelajaran Ilmu Pengetahuan Sosial — jenjang SMP se-Kota Semarang, Jawa Tengah.</p>
+    <!-- REKAP: Tabel, filter, export CSV, hapus per baris -->
+    <section id="page-rekap" class="page">
+      <h2>Rekap Pendaftaran</h2>
+      <div class="toolbar">
+        <button class="btn" onclick="setFilter('semua')">Semua</button>
+        <button class="btn" onclick="setFilter('workshop')">Workshop</button>
+        <button class="btn" onclick="setFilter('lomba')">Lomba SMP</button>
+        <input id="cariInput" placeholder="Cari kode, sekolah, nama..." oninput="renderRecapTable()" style="max-width:240px; margin:0;" />
+        <button class="btn btn-emas" onclick="exportCSV()" style="margin:0;">Export CSV</button>
       </div>
-      <div>
-        <h5>Navigasi</h5>
-        <ul>
-          <li><a href="#" data-page="profil">Profil</a></li>
-          <li><a href="#" data-page="kegiatan">Kegiatan</a></li>
-          <li><a href="#" data-page="pendaftaran">Pendaftaran</a></li>
-          <li><a href="#" data-page="rekap">Rekap Peserta</a></li>
-          <li><a href="#" data-page="download">Download</a></li>
-        </ul>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th><th>Jenis</th><th>Kegiatan</th><th>Asal Sekolah</th><th>Peserta / Guru</th><th>WA</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rekapBody"></tbody>
+        </table>
       </div>
-      <div>
-        <h5>Kemitraan</h5>
-        <ul>
-          <li><a href="#" data-page="kegiatan" data-anchor="k-bi">Bank Indonesia</a></li>
-          <li><a href="#" data-page="kegiatan" data-anchor="k-ojk">OJK</a></li>
-          <li><a href="#" data-page="kegiatan" data-anchor="k-s1">UNNES (S1 &amp; S2)</a></li>
-          <li><a href="#" data-page="kegiatan" data-anchor="k-tanoto">Tanoto Foundation</a></li>
-        </ul>
+    </section>
+
+    <!-- LOGIN ADMIN -->
+    <section id="page-login" class="page">
+      <h2>Login Admin (Supabase Auth)</h2>
+      <p id="statusAuth">Status: Belum login</p>
+      <div class="grid" style="max-width:460px;">
+        <div><label>Email</label><input id="loginEmail" type="email" /></div>
+        <div><label>Kata Sandi</label><input id="loginPassword" type="password" /></div>
       </div>
-      <div>
-        <h5>Kontak</h5>
-        <ul>
-          <li>Sekretariat MGMP IPS</li>
-          <li>Kota Semarang, Jawa Tengah</li>
-          <li>mgmpips.semarang@email.com</li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span>© 2026 MGMP IPS Kota Semarang</span>
-      <span>Dibuat untuk kebutuhan koordinasi guru IPS se-Kota Semarang</span>
-    </div>
-  </div>
-</footer>
+      <button class="btn" onclick="loginAdmin()">Masuk</button>
+      <button class="btn" onclick="logoutAdmin()" style="background:#475569;">Keluar</button>
+    </section>
+  </main>
 
-<script>
-  const SUPABASE_URL = "https://eoimwibqadmwwviuyvin.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_AyHp85fl08O0yzISguWvDw_c2Wjl5Hf";
-  const sb = (window.supabase && typeof window.supabase.createClient === "function")
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+  <script>
+    const SUPABASE_URL = 'https://eoimwibqadmwwviuyvin.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_AyHp85fl08O0yzISguWvDw_c2Wjl5Hf';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-  function escapeHtml(str){
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+    let registrationsCache = [];
+    let currentFilter = 'semua';
+    let authUser = null;
+    window.lastRegistrationForPdf = null;
 
-  // ---- Page switching ----
-  const pages = document.querySelectorAll('.page');
-  function showPage(pageId, opts={}){
-    pages.forEach(p => p.classList.toggle('active', p.id === 'page-'+pageId));
-    document.querySelectorAll('nav.mainnav > ul > li').forEach(li => li.classList.remove('active'));
-    document.querySelectorAll(`nav.mainnav a[data-page="${pageId}"], nav.mainnav button[data-page="${pageId}"]`).forEach(el=>{
-      const li = el.closest('li');
-      if(li) li.classList.add('active');
-    });
-    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
-
-    if(opts.sub){
-      if(pageId === 'profil'){ setProfilSub(opts.sub); }
-      if(pageId === 'download'){ setDlSub(opts.sub); }
-    }
-    if(opts.anchor){
-      setTimeout(()=>{
-        const el = document.getElementById(opts.anchor);
-        if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
-      }, 60);
-    }
-    if(pageId === 'rekap'){ renderRecapTable(); }
-    if(pageId === 'login'){ renderSessionCard(); }
-    closeMobileNav();
-  }
-
-  document.querySelectorAll('[data-page]').forEach(el=>{
-    el.addEventListener('click', (e)=>{
-      e.preventDefault();
-      const pageId = el.getAttribute('data-page');
-      const sub = el.getAttribute('data-sub');
-      const anchor = el.getAttribute('data-anchor');
-      showPage(pageId, {sub, anchor});
-    });
-  });
-
-  // ---- Profil & Download subtabs ----
-  const profilTabs = document.getElementById('profilTabs');
-  function setProfilSub(sub){
-    document.querySelectorAll('#profilTabs button').forEach(b=>b.classList.toggle('active', b.dataset.sub===sub));
-    document.querySelectorAll('#page-profil .subpage').forEach(s=>s.classList.toggle('active', s.id === 'sub-'+sub));
-  }
-  profilTabs.querySelectorAll('button').forEach(btn=> btn.addEventListener('click', ()=> setProfilSub(btn.dataset.sub)));
-
-  const dlTabs = document.getElementById('dlTabs');
-  function setDlSub(sub){
-    document.querySelectorAll('#dlTabs button').forEach(b=>b.classList.toggle('active', b.dataset.sub===sub));
-    document.querySelectorAll('#page-download .dl-subpage').forEach(s=>s.classList.toggle('active', s.id === 'dl-'+sub));
-  }
-  dlTabs.querySelectorAll('button').forEach(btn=> btn.addEventListener('click', ()=> setDlSub(btn.dataset.sub)));
-
-  // ---- Mobile nav ----
-  const burgerBtn = document.getElementById('burgerBtn');
-  const mainnav = document.getElementById('mainnav');
-  burgerBtn.addEventListener('click', ()=> mainnav.classList.toggle('open'));
-  function closeMobileNav(){
-    mainnav.classList.remove('open');
-    document.querySelectorAll('li.has-dropdown.open').forEach(li=>li.classList.remove('open'));
-  }
-  document.querySelectorAll('li.has-dropdown > .navtop').forEach(btn=>{
-    btn.addEventListener('click', (e)=>{
-      if(window.innerWidth <= 1024){
-        e.stopPropagation();
-        const li = btn.closest('li');
-        const wasOpen = li.classList.contains('open');
-        document.querySelectorAll('li.has-dropdown.open').forEach(l=>l.classList.remove('open'));
-        if(!wasOpen) li.classList.add('open');
-      }
-    });
-  });
-
-  // ---- Pusat Tautan Google Drive Unduhan ----
-  const DOWNLOAD_LINKS = {
-    "k7-s1-modul-1": "https://drive.google.com/drive/folders/1ejL3kxF7bdSW4sIpkWz93ZghkXU7MypP?usp=sharing",
-    "k7-s1-modul-2": "",
-    "k7-s1-prota": "https://docs.google.com/spreadsheets/d/1vTiNOA9oZekoDOeelMA5VtLHpk7RPdm0/edit?usp=sharing&ouid=116339619791751221560&rtpof=true&sd=true",
-    "k7-s1-atp": "",
-    "k7-s2-modul-3": "",
-    "k7-s2-modul-4": "",
-    "k7-s2-kktp": "",
-    "k8-s1-modul-1": "https://drive.google.com/drive/folders/1dqSmW1_9DTw6c8JALSj4R6eAB1lnqu1g?usp=sharing",
-    "k8-s1-modul-2": "",
-    "k8-s1-prota": "https://docs.google.com/spreadsheets/d/1vTiNOA9oZekoDOeelMA5VtLHpk7RPdm0/edit?usp=sharing&ouid=116339619791751221560&rtpof=true&sd=true",
-    "k8-s2-modul-3": "",
-    "k8-s2-atp": "",
-    "k9-s1-modul-1": "https://drive.google.com/drive/folders/1XUmQLBs5IBFj9CmPYrtHdJ3M_kvqONSr?usp=sharing",
-    "k9-s1-modul-2": "",
-    "k9-s1-prota": "https://docs.google.com/spreadsheets/d/1vTiNOA9oZekoDOeelMA5VtLHpk7RPdm0/edit?usp=sharing&ouid=116339619791751221560&rtpof=true&sd=true",
-    "k9-s2-modul-3": "",
-    "k9-s2-kisi": "",
-    "asesmen-sts-7": "",
-    "asesmen-sas-8": "",
-    "asesmen-sas-9": "",
-    "asesmen-formatif": "",
-    "asesmen-diagnostik": "",
-    "asesmen-literasi": "",
-    "asesmen-numerasi": "",
-    "media-pptx-geo": "",
-    "media-pptx-sej": "",
-    "media-lkpd-ekonomi": "",
-    "media-mp4-kotalama": "",
-    "media-mp4-inflasi": ""
-  };
-
-  document.querySelectorAll(".dl-btn[data-dl-id]").forEach((btn) => {
-    const id = btn.getAttribute("data-dl-id");
-    const url = (DOWNLOAD_LINKS[id] || "").trim();
-    if (url) {
-      btn.href = url; btn.target = "_blank"; btn.rel = "noopener noreferrer";
-      btn.classList.remove("is-disabled"); btn.textContent = "Unduh";
-    } else {
-      btn.href = "#"; btn.removeAttribute("target"); btn.removeAttribute("rel");
-      btn.classList.add("is-disabled"); btn.textContent = "Segera Hadir";
-    }
-  });
-
-  // ---- Galeri Foto Otomatis Bergantian di Home ----
-  (function initHomeSlideshow(){
-    const slides = document.querySelectorAll('#homeSlideStage .home-slide');
-    const dotsWrap = document.getElementById('homeSlideDots');
-    const prevBtn = document.getElementById('prevSlideBtn');
-    const nextBtn = document.getElementById('nextSlideBtn');
-    if(!slides.length || !dotsWrap) return;
-
-    let currentIdx = 0, timer = null;
-    slides.forEach((_, i) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
-      dot.setAttribute('aria-label', 'Slide ' + (i + 1));
-      dot.addEventListener('click', () => { goToSlide(i); restartTimer(); });
-      dotsWrap.appendChild(dot);
-    });
-    const dots = dotsWrap.querySelectorAll('.slide-dot');
-    function goToSlide(index){
-      currentIdx = (index + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
-      dots.forEach((d, i) => d.classList.toggle('active', i === currentIdx));
-    }
-    function startTimer(){ stopTimer(); timer = setInterval(() => goToSlide(currentIdx + 1), 4000); }
-    function stopTimer(){ if(timer) clearInterval(timer); }
-    function restartTimer(){ startTimer(); }
-    if(prevBtn) prevBtn.addEventListener('click', () => { goToSlide(currentIdx - 1); restartTimer(); });
-    if(nextBtn) nextBtn.addEventListener('click', () => { goToSlide(currentIdx + 1); restartTimer(); });
-    const stage = document.getElementById('homeSlideStage');
-    if(stage){ stage.addEventListener('mouseenter', stopTimer); stage.addEventListener('mouseleave', startTimer); }
-    startTimer();
-  })();
-
-  // ---- Penyimpanan Supabase + Fallback localStorage ----
-  const STORAGE_REG_KEY = 'mgmp_ips_smg_registrations_v3';
-  let registrationsCache = [];
-  let authUserCache = null;
-
-  const EVENTS_BY_TYPE = {
-    workshop: [
-      'Workshop Implementasi Kurikulum Merdeka & Literasi IPS',
-      'Workshop Literasi Keuangan & CBP Rupiah (Kolaborasi BI & OJK)',
-      'Workshop Media Pembelajaran Digital & AI untuk Guru IPS'
-    ],
-    lomba: [
-      'Lomba Cerdas Cermat IPS Tingkat SMP se-Kota Semarang',
-      'Olimpiade IPS & Literasi Keuangan SMP se-Kota Semarang',
-      'Lomba Inovasi Proyek Sosial & Kearifan Lokal Semarang (SMP)'
-    ]
-  };
-
-  function mapRowFromDb(row){
-    const isWs = row.jenis === 'workshop';
-    if(isWs){
-      return {
-        id: row.kode,
-        eventType: 'workshop',
-        eventName: row.kegiatan,
-        schoolName: row.asal_sekolah,
-        participantName: row.nama_penanggung_jawab,
-        nip: row.nip || '-',
-        address: row.alamat || '-',
-        phone: row.kontak_wa || '-',
-        createdAt: row.created_at ? String(row.created_at).slice(0, 16).replace('T', ' ') : ''
-      };
-    }
-    return {
-      id: row.kode,
-      eventType: 'lomba',
-      eventName: row.kegiatan,
-      schoolName: row.asal_sekolah,
-      schoolAddress: row.alamat || '-',
-      coachName: row.nama_penanggung_jawab,
-      coachNip: row.nip || '-',
-      coachPhone: row.kontak_wa || '-',
-      coachEmail: row.email_guru || '-',
-      students: [
-        { order: 1, name: row.siswa1_nama || '-', nisn: row.siswa1_nisn || '-', grade: row.siswa1_kelas || '-' },
-        { order: 2, name: row.siswa2_nama || '-', nisn: row.siswa2_nisn || '-', grade: row.siswa2_kelas || '-' },
-        { order: 3, name: row.siswa3_nama || '-', nisn: row.siswa3_nisn || '-', grade: row.siswa3_kelas || '-' }
-      ],
-      createdAt: row.created_at ? String(row.created_at).slice(0, 16).replace('T', ' ') : ''
-    };
-  }
-
-  function mapItemToDb(item){
-    const isWs = item.eventType === 'workshop';
-    const st = Array.isArray(item.students) ? item.students : [];
-    const s = (idx) => st[idx] || { name: '-', nisn: '-', grade: '-' };
-    return {
-      kode: item.id,
-      jenis: item.eventType,
-      kegiatan: item.eventName,
-      asal_sekolah: item.schoolName,
-      nama_penanggung_jawab: isWs ? item.participantName : item.coachName,
-      nip: isWs ? (item.nip || '-') : (item.coachNip || '-'),
-      kontak_wa: isWs ? item.phone : item.coachPhone,
-      email_guru: isWs ? '-' : (item.coachEmail || '-'),
-      alamat: isWs ? item.address : (item.schoolAddress || '-'),
-      siswa1_nama: isWs ? '-' : s(0).name,
-      siswa1_nisn: isWs ? '-' : s(0).nisn,
-      siswa1_kelas: isWs ? '-' : s(0).grade,
-      siswa2_nama: isWs ? '-' : s(1).name,
-      siswa2_nisn: isWs ? '-' : s(1).nisn,
-      siswa2_kelas: isWs ? '-' : s(1).grade,
-      siswa3_nama: isWs ? '-' : s(2).name,
-      siswa3_nisn: isWs ? '-' : s(2).nisn,
-      siswa3_kelas: isWs ? '-' : s(2).grade
-    };
-  }
-
-  function getLocalRegistrations(){
-    try{
-      const raw = localStorage.getItem(STORAGE_REG_KEY);
-      return raw ? JSON.parse(raw) : [];
-    }catch(e){ return []; }
-  }
-
-  function saveLocalRegistrations(list){
-    localStorage.setItem(STORAGE_REG_KEY, JSON.stringify(list));
-  }
-
-  async function syncRegistrationsFromCloud(){
-    if(!sb){
-      registrationsCache = getLocalRegistrations();
-      updateHomeCount();
-      renderRecapTable();
-      return;
-    }
-    const { data, error } = await sb
-      .from('pendaftaran_mgmp')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if(error){
-      console.warn('Supabase select fallback ke localStorage:', error.message);
-      registrationsCache = getLocalRegistrations();
-    } else {
-      registrationsCache = (data || []).map(mapRowFromDb);
-      saveLocalRegistrations(registrationsCache);
-    }
-    updateHomeCount();
-    renderRecapTable();
-  }
-
-  function getRegistrations(){
-    return registrationsCache.length ? registrationsCache : getLocalRegistrations();
-  }
-
-  function updateHomeCount(){
-    const el = document.getElementById('homeRecapCount');
-    if(el) el.textContent = getRegistrations().length;
-  }
-
-  function getAuthUser(){
-    return authUserCache;
-  }
-
-  function updateLoginHeaderBtn(){
-    const btn = document.getElementById('navLoginBtn');
-    const user = getAuthUser();
-    if(!btn) return;
-    if(user){
-      btn.textContent = `Akun (${user.role === 'panitia' ? 'Admin' : 'Guru'})`;
-      btn.classList.add('logged-in');
-    } else {
-      btn.textContent = 'Login User';
-      btn.classList.remove('logged-in');
-    }
-  }
-
-  // ---- Form Pendaftaran Dinamis ----
-  const modeWorkshopBtn = document.getElementById('modeWorkshopBtn');
-  const modeLombaBtn = document.getElementById('modeLombaBtn');
-  const regEventTypeInput = document.getElementById('regEventType');
-  const eventSelect = document.getElementById('eventSelect');
-  const workshopFields = document.getElementById('workshopFields');
-  const lombaFields = document.getElementById('lombaFields');
-  const regAlertBox = document.getElementById('regAlertBox');
-  const dynamicRegForm = document.getElementById('dynamicRegForm');
-
-  function populateEventDropdown(type){
-    const list = EVENTS_BY_TYPE[type] || [];
-    eventSelect.innerHTML = list.map(ev => `<option value="${escapeHtml(ev)}">${escapeHtml(ev)}</option>`).join('');
-  }
-
-  function setFormMode(mode){
-    const isWs = mode === 'workshop';
-    regEventTypeInput.value = mode;
-    modeWorkshopBtn.classList.toggle('active', isWs);
-    modeLombaBtn.classList.toggle('active', !isWs);
-    workshopFields.style.display = isWs ? 'block' : 'none';
-    lombaFields.style.display = isWs ? 'none' : 'block';
-
-    document.querySelectorAll('[data-req-ws]').forEach(el => { el.required = isWs; });
-    document.querySelectorAll('[data-req-lomba]').forEach(el => { el.required = !isWs; });
-
-    populateEventDropdown(mode);
-    regAlertBox.classList.remove('show', 'warn');
-  }
-
-  modeWorkshopBtn.addEventListener('click', () => setFormMode('workshop'));
-  modeLombaBtn.addEventListener('click', () => setFormMode('lomba'));
-
-  function showRegAlert(msg, isWarn=false){
-    regAlertBox.innerHTML = msg;
-    regAlertBox.classList.toggle('warn', isWarn);
-    regAlertBox.classList.add('show');
-    regAlertBox.scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-
-  dynamicRegForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const mode = regEventTypeInput.value;
-    const eventName = eventSelect.value;
-    const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    const code = 'REG-' + Math.floor(1000 + Math.random() * 9000);
-
-    let newItem = null;
-    if(mode === 'workshop'){
-      const participantName = document.getElementById('wsNama').value.trim();
-      const nip = document.getElementById('wsNip').value.trim() || '-';
-      const schoolName = document.getElementById('wsSekolah').value.trim();
-      const phone = document.getElementById('wsHp').value.trim();
-      const address = document.getElementById('wsAlamat').value.trim();
-
-      if(!participantName || !schoolName || !phone || !address){
-        showRegAlert('Mohon lengkapi kolom wajib: <strong>Nama Peserta, Asal Sekolah, No. HP/WA,</strong> dan <strong>Alamat</strong>.', true);
-        return;
-      }
-
-      newItem = {
-        id: code, eventType: 'workshop', eventName, schoolName,
-        participantName, nip, address, phone, createdAt: nowStr
-      };
-    } else {
-      const schoolName = document.getElementById('lombaSekolah').value.trim();
-      const schoolAddress = document.getElementById('lombaAlamatSekolah').value.trim();
-      const coachName = document.getElementById('guruNama').value.trim();
-      const coachNip = document.getElementById('guruNip').value.trim() || '-';
-      const coachPhone = document.getElementById('guruHp').value.trim();
-      const coachEmail = document.getElementById('guruEmail').value.trim();
-
-      const students = [1, 2, 3].map(idx => ({
-        order: idx,
-        name: document.getElementById(`s${idx}Nama`).value.trim(),
-        nisn: document.getElementById(`s${idx}Nisn`).value.trim(),
-        grade: document.getElementById(`s${idx}Kelas`).value
-      }));
-
-      if(!schoolName || !coachName || !coachPhone || students.some(s => !s.name || !s.nisn || !s.grade)){
-        showRegAlert('Untuk <strong>Lomba SMP</strong>, mohon lengkapi <strong>Nama Sekolah, Guru Pendamping,</strong> serta <strong>Nama Siswa, NISN, dan Kelas</strong> untuk Siswa 1, 2, dan 3.', true);
-        return;
-      }
-
-      newItem = {
-        id: code, eventType: 'lomba', eventName, schoolName, schoolAddress,
-        coachName, coachNip, coachPhone, coachEmail, students, createdAt: nowStr
-      };
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'rekap') syncRegistrationsFromCloud();
     }
 
-    let savedCloud = false;
-    if(sb){
-      const { error } = await sb.from('pendaftaran_mgmp').insert([mapItemToDb(newItem)]);
-      if(!error){
-        savedCloud = true;
-        await syncRegistrationsFromCloud();
-      } else {
-        console.warn('Supabase insert error:', error.message);
-      }
+    function toggleJenisForm() {
+      const isLomba = document.getElementById('jenis').value === 'lomba';
+      document.getElementById('blokSiswa').classList.toggle('hidden', !isLomba);
     }
 
-    if(!savedCloud){
-      const list = [newItem, ...getRegistrations()];
-      registrationsCache = list;
-      saveLocalRegistrations(list);
-      updateHomeCount();
-      renderRecapTable();
+    async function refreshAuthStatus() {
+      if (!sb) return;
+      const { data } = await sb.auth.getUser();
+      authUser = data?.user || null;
+      document.getElementById('statusAuth').textContent = authUser
+        ? `Status: Login sebagai ${authUser.email}`
+        : 'Status: Belum login';
     }
 
-    dynamicRegForm.reset();
-    setFormMode(mode);
-    const statusText = savedCloud ? 'tersimpan ke Supabase' : 'tersimpan lokal (cek tabel/RLS Supabase)';
-    const labelName = mode === 'workshop' ? newItem.participantName : newItem.schoolName;
-    showRegAlert(`Pendaftaran <strong>${mode === 'workshop' ? 'Workshop' : 'Lomba SMP'}</strong> (${statusText}) berhasil dengan kode <strong>${code}</strong> untuk <strong>${escapeHtml(labelName)}</strong>.`);
-  });
-
-  // ---- Rekap Pendaftaran (1 Siswa = 1 Kolom) ----
-  let currentFilter = 'all';
-  const recapFilterChips = document.getElementById('recapFilterChips');
-  const recapSearchInput = document.getElementById('recapSearch');
-  const recapTableBody = document.getElementById('recapTableBody');
-
-  recapFilterChips.querySelectorAll('.filter-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      recapFilterChips.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      currentFilter = chip.dataset.filter;
-      renderRecapTable();
-    });
-  });
-
-  recapSearchInput.addEventListener('input', renderRecapTable);
-
-  function renderStudentCell(student){
-    if(!student) return `<span style="color:var(--ink-faint);">-</span>`;
-    return `
-      <div class="student-col-box">
-        <div class="s-name">${escapeHtml(student.name || '-')}</div>
-        <div class="s-meta">NISN: ${escapeHtml(student.nisn || '-')}</div>
-        <div class="s-meta">Kelas: ${escapeHtml(student.grade || '-')}</div>
-      </div>
-    `;
-  }
-
-  function renderRecapTable(){
-    const all = getRegistrations();
-    const wsCount = all.filter(x => x.eventType === 'workshop').length;
-    const lmCount = all.filter(x => x.eventType === 'lomba').length;
-
-    document.getElementById('statTotalReg').textContent = all.length;
-    document.getElementById('statWorkshopReg').textContent = wsCount;
-    document.getElementById('statLombaReg').textContent = lmCount;
-
-    const q = (recapSearchInput.value || '').toLowerCase().trim();
-    const filtered = all.filter(item => {
-      const matchType = currentFilter === 'all' || item.eventType === currentFilter;
-      if(!matchType) return false;
-      if(!q) return true;
-      return JSON.stringify(item).toLowerCase().includes(q);
-    });
-
-    if(!filtered.length){
-      recapTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:26px; color:var(--ink-soft);">Belum ada data pendaftaran yang sesuai dengan filter.</td></tr>`;
-      return;
-    }
-
-    recapTableBody.innerHTML = filtered.map(item => {
-      const isWs = item.eventType === 'workshop';
-      const badge = isWs
-        ? `<span class="badge badge-workshop">Workshop</span>`
-        : `<span class="badge badge-lomba">Lomba SMP</span>`;
-
-      let personHtml = '';
-      let contact = '';
-      let s1Html = `<span style="color:var(--ink-faint);">-</span>`;
-      let s2Html = `<span style="color:var(--ink-faint);">-</span>`;
-      let s3Html = `<span style="color:var(--ink-faint);">-</span>`;
-
-      if(isWs){
-        contact = escapeHtml(item.phone || '-');
-        personHtml = `
-          <strong>${escapeHtml(item.participantName)}</strong><br>
-          <span style="font-size:11.5px; color:var(--ink-soft);">NIP: ${escapeHtml(item.nip || '-')}</span>
-        `;
-      } else {
-        contact = escapeHtml(item.coachPhone || '-');
-        personHtml = `
-          <strong>${escapeHtml(item.coachName)}</strong><br>
-          <span style="font-size:11.5px; color:var(--ink-soft);">NIP: ${escapeHtml(item.coachNip || '-')}</span>
-        `;
-        const st = item.students || [];
-        s1Html = renderStudentCell(st[0]);
-        s2Html = renderStudentCell(st[1]);
-        s3Html = renderStudentCell(st[2]);
-      }
-
-      return `
-        <tr>
-          <td style="font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml(item.id)}<div style="font-size:10px; color:var(--ink-faint);">${escapeHtml(item.createdAt || '')}</div></td>
-          <td>${badge}</td>
-          <td>${escapeHtml(item.eventName)}</td>
-          <td><strong>${escapeHtml(item.schoolName)}</strong></td>
-          <td>${personHtml}</td>
-          <td style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">${contact}</td>
-          <td>${s1Html}</td>
-          <td>${s2Html}</td>
-          <td>${s3Html}</td>
-          <td><button type="button" class="btn btn-sm" onclick="deleteRegistration('${escapeHtml(item.id)}')">Hapus</button></td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  window.deleteRegistration = async function(id){
-    const user = getAuthUser();
-    if(!user){
-      alert('Silakan Login menggunakan akun Supabase Auth terlebih dahulu untuk menghapus data.');
-      showPage('login');
-      return;
-    }
-
-    const cleanId = String(id || '').trim();
-    if(!cleanId || cleanId === 'undefined' || cleanId === 'null'){
-      alert('Gagal menghapus: kode pendaftaran tidak valid.');
-      return;
-    }
-
-    if(!confirm(`Hapus HANYA data pendaftaran ${cleanId}?`)) return;
-
-    if(sb){
-      const { data, error } = await sb
-        .from('pendaftaran_mgmp')
-        .delete()
-        .eq('kode', cleanId)
-        .select('kode');
-
-      if(error){
-        alert('Gagal menghapus di Supabase: ' + error.message);
-        return;
-      }
-
-      if(!data || data.length === 0){
-        alert(`Data dengan kode ${cleanId} tidak ditemukan di Supabase.`);
-        return;
-      }
-
-      await syncRegistrationsFromCloud();
-      return;
-    }
-
-    const next = getRegistrations().filter(x => x.id !== cleanId);
-    registrationsCache = next;
-    saveLocalRegistrations(next);
-    updateHomeCount();
-    renderRecapTable();
-  };
-
-  document.getElementById('exportCsvBtn').addEventListener('click', () => {
-    const rows = getRegistrations();
-    if(!rows.length){ alert('Tidak ada data untuk di-export.'); return; }
-
-    const headers = [
-      'Kode', 'Jenis', 'Kegiatan', 'Asal Sekolah', 'Nama Peserta / Guru Pendamping',
-      'NIP', 'No HP/WA', 'Email Guru', 'Alamat',
-      'Siswa 1 Nama', 'Siswa 1 NISN', 'Siswa 1 Kelas',
-      'Siswa 2 Nama', 'Siswa 2 NISN', 'Siswa 2 Kelas',
-      'Siswa 3 Nama', 'Siswa 3 NISN', 'Siswa 3 Kelas',
-      'Waktu Daftar'
-    ];
-
-    const csvLines = [headers.join(',')];
-    rows.forEach(r => {
-      const isWs = r.eventType === 'workshop';
-      const st = Array.isArray(r.students) ? r.students : [];
-      const s = (idx) => st[idx] || { name: '-', nisn: '-', grade: '-' };
-
-      const vals = [
-        r.id, r.eventType, r.eventName, r.schoolName,
-        isWs ? r.participantName : r.coachName,
-        isWs ? r.nip : r.coachNip,
-        isWs ? r.phone : r.coachPhone,
-        isWs ? '-' : (r.coachEmail || '-'),
-        isWs ? r.address : (r.schoolAddress || '-'),
-        isWs ? '-' : s(0).name, isWs ? '-' : s(0).nisn, isWs ? '-' : s(0).grade,
-        isWs ? '-' : s(1).name, isWs ? '-' : s(1).nisn, isWs ? '-' : s(1).grade,
-        isWs ? '-' : s(2).name, isWs ? '-' : s(2).nisn, isWs ? '-' : s(2).grade,
-        r.createdAt || ''
-      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
-      csvLines.push(vals.join(','));
-    });
-
-    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'rekap-pendaftaran-mgmp-ips-semarang.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  // ---- Login User (Supabase Auth) ----
-  const loginForm = document.getElementById('loginForm');
-  const loginAlertBox = document.getElementById('loginAlertBox');
-  const quickDemoPanitiaBtn = document.getElementById('quickDemoPanitiaBtn');
-  const sessionStatusContent = document.getElementById('sessionStatusContent');
-
-  function showLoginAlert(msg, isWarn = false){
-    if(!loginAlertBox) return;
-    loginAlertBox.innerHTML = msg;
-    loginAlertBox.classList.toggle('warn', isWarn);
-    loginAlertBox.classList.add('show');
-  }
-
-  async function refreshAuthSession(){
-    if(!sb){
-      authUserCache = null;
-      updateLoginHeaderBtn();
-      renderSessionCard();
-      return;
-    }
-    const { data, error } = await sb.auth.getSession();
-    if(error){
-      console.warn('Gagal cek sesi auth:', error.message);
-      authUserCache = null;
-    } else {
-      const sessionUser = data && data.session ? data.session.user : null;
-      authUserCache = sessionUser
-        ? {
-            email: sessionUser.email || '-',
-            role: 'panitia',
-            loginAt: sessionUser.last_sign_in_at
-              ? new Date(sessionUser.last_sign_in_at).toLocaleString('id-ID')
-              : '-'
-          }
-        : null;
-    }
-    updateLoginHeaderBtn();
-    renderSessionCard();
-  }
-
-  if(quickDemoPanitiaBtn){
-    quickDemoPanitiaBtn.addEventListener('click', () => {
-      if(loginForm) loginForm.reset();
-      if(loginAlertBox) loginAlertBox.classList.remove('show', 'warn');
-    });
-  }
-
-  if(loginForm){
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function loginAdmin() {
       const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value.trim();
-
-      if(!email || !password){
-        showLoginAlert('Email dan kata sandi wajib diisi.', true);
-        return;
-      }
-      if(!sb){
-        showLoginAlert('Koneksi Supabase belum aktif. Periksa SDK di bagian head.', true);
-        return;
-      }
-
-      const submitBtn = loginForm.querySelector('button[type="submit"]');
-      if(submitBtn) submitBtn.disabled = true;
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
-      if(submitBtn) submitBtn.disabled = false;
-
-      if(error){
-        showLoginAlert(`Login gagal: <strong>${escapeHtml(error.message)}</strong>. Pastikan akun sudah dibuat di Supabase Authentication → Users.`, true);
-        return;
-      }
-
-      await refreshAuthSession();
-      showLoginAlert(`Berhasil masuk sebagai <strong>${escapeHtml(data.user.email)}</strong>.`);
-      loginForm.reset();
-    });
-  }
-
-  function renderSessionCard(){
-    const user = getAuthUser();
-    if(!sessionStatusContent) return;
-    if(user){
-      sessionStatusContent.innerHTML = `
-        <p style="margin-top:0; font-size:14px; line-height:1.6;">
-          <strong>Status:</strong> <span class="badge badge-workshop">Aktif (Supabase Auth)</span><br>
-          <strong>Akun:</strong> ${escapeHtml(user.email)}<br>
-          <strong>Akses:</strong> Admin / Panitia (Bisa Hapus &amp; Rekap)<br>
-          <strong>Login Terakhir:</strong> ${escapeHtml(user.loginAt || '-')}
-        </p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-          <button type="button" class="btn btn-contour btn-sm" onclick="showPage('rekap')">Buka Rekap Peserta</button>
-          <button type="button" class="btn btn-sm" onclick="logoutUser()">Keluar (Logout)</button>
-        </div>
-      `;
-    } else {
-      sessionStatusContent.innerHTML = `
-        <p style="margin-top:0; font-size:14px; color:var(--ink-soft); line-height:1.6;">
-          Anda belum login. Gunakan <strong>Email &amp; Kata Sandi</strong> yang sudah didaftarkan di <strong>Supabase → Authentication → Users</strong>.
-        </p>
-      `;
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert('Gagal login: ' + error.message);
+      await refreshAuthStatus();
+      showPage('rekap');
     }
-  }
 
-  window.logoutUser = async function(){
-    if(sb){
+    async function logoutAdmin() {
       await sb.auth.signOut();
+      await refreshAuthStatus();
     }
-    authUserCache = null;
-    updateLoginHeaderBtn();
-    renderSessionCard();
-    showLoginAlert('Anda telah keluar dari sesi akun.');
-  };
 
-  if(sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function'){
-    sb.auth.onAuthStateChange(() => {
-      refreshAuthSession();
+    function generateKode() {
+      return 'REG-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    document.getElementById('formDaftar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const notif = document.getElementById('notifDaftar');
+      notif.classList.remove('hidden', 'err');
+
+      const payload = {
+        kode: generateKode(),
+        jenis: document.getElementById('jenis').value,
+        kegiatan: document.getElementById('kegiatan').value,
+        asal_sekolah: document.getElementById('asal_sekolah').value.trim(),
+        nama_penanggung_jawab: document.getElementById('nama_penanggung_jawab').value.trim(),
+        nip: document.getElementById('nip').value.trim() || '-',
+        kontak: document.getElementById('kontak').value.trim(),
+        siswa1_nama: document.getElementById('s1_nama').value.trim() || null,
+        siswa1_nisn: document.getElementById('s1_nisn').value.trim() || null,
+        siswa1_kelas: document.getElementById('s1_kelas').value.trim() || null,
+        siswa2_nama: document.getElementById('s2_nama').value.trim() || null,
+        siswa2_nisn: document.getElementById('s2_nisn').value.trim() || null,
+        siswa2_kelas: document.getElementById('s2_kelas').value.trim() || null,
+        siswa3_nama: document.getElementById('s3_nama').value.trim() || null,
+        siswa3_nisn: document.getElementById('s3_nisn').value.trim() || null,
+        siswa3_kelas: document.getElementById('s3_kelas').value.trim() || null
+      };
+
+      const { error } = await sb.from('pendaftaran_mgmp').insert([payload]);
+      if (error) {
+        notif.classList.add('err');
+        notif.textContent = 'Gagal menyimpan ke Supabase: ' + error.message;
+        return;
+      }
+
+      notif.textContent = `Pendaftaran berhasil (tersimpan ke Supabase) dengan kode ${payload.kode}.`;
+      window.lastRegistrationForPdf = payload;
+      document.getElementById('btnDownloadPdf').classList.remove('hidden');
+      window.downloadBuktiPDF(payload);
+      e.target.reset();
+      toggleJenisForm();
     });
-  }
 
-  setFormMode('workshop');
-  updateHomeCount();
-  renderRecapTable();
-  refreshAuthSession();
-  syncRegistrationsFromCloud();
-</script>
+    window.downloadBuktiPDF = function(reg) {
+      if (!reg || !window.jspdf?.jsPDF) return alert('Library PDF belum siap.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const kode = reg.kode || 'MGMP';
 
+      doc.setFontSize(16); doc.setFont(undefined, 'bold');
+      doc.text('BUKTI PENDAFTARAN RESMI', 105, 20, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('MGMP IPS KOTA SEMARANG', 105, 28, { align: 'center' });
+      doc.line(20, 33, 190, 33);
+
+      doc.setFontSize(11);
+      let y = 46;
+      const rows = [
+        ['Kode Pendaftaran', kode],
+        ['Jenis Kegiatan', reg.jenis === 'lomba' ? 'Lomba SMP' : 'Workshop'],
+        ['Nama Kegiatan', reg.kegiatan || '-'],
+        ['Asal Sekolah', reg.asal_sekolah || '-'],
+        ['Peserta / Guru', reg.nama_penanggung_jawab || '-'],
+        ['NIP', reg.nip || '-'],
+        ['No. HP / WA', reg.kontak || '-']
+      ];
+      rows.forEach(([k, v]) => {
+        doc.setFont(undefined, 'bold'); doc.text(k, 20, y);
+        doc.setFont(undefined, 'normal'); doc.text(`: ${v}`, 70, y);
+        y += 9;
+      });
+
+      if (reg.jenis === 'lomba') {
+        y += 4; doc.setFont(undefined, 'bold'); doc.text('Daftar Siswa:', 20, y); y += 8;
+        doc.setFont(undefined, 'normal');
+        [[reg.siswa1_nama, reg.siswa1_nisn, reg.siswa1_kelas],
+         [reg.siswa2_nama, reg.siswa2_nisn, reg.siswa2_kelas],
+         [reg.siswa3_nama, reg.siswa3_nisn, reg.siswa3_kelas]].forEach(([n, nisn, kls], i) => {
+          if (n) { doc.text(`${i + 1}. ${n} (${nisn || '-'} / ${kls || '-'})`, 25, y); y += 7; }
+        });
+      }
+      doc.save(`Bukti_Pendaftaran_${kode}.pdf`);
+    };
+
+    window.downloadLastBuktiPDF = function() {
+      if (!window.lastRegistrationForPdf) return alert('Belum ada bukti pendaftaran terbaru.');
+      window.downloadBuktiPDF(window.lastRegistrationForPdf);
+    };
+
+    async function syncRegistrationsFromCloud() {
+      const { data, error } = await sb.from('pendaftaran_mgmp').select('*').order('id', { ascending: false });
+      if (error) return alert('Gagal memuat rekap: ' + error.message);
+      registrationsCache = data || [];
+      renderRecapTable();
+    }
+
+    function setFilter(f) { currentFilter = f; renderRecapTable(); }
+
+    function renderRecapTable() {
+      const q = (document.getElementById('cariInput').value || '').toLowerCase().trim();
+      const rows = registrationsCache.filter(r => {
+        const matchJenis = currentFilter === 'semua' || r.jenis === currentFilter;
+        const text = `${r.kode} ${r.asal_sekolah} ${r.nama_penanggung_jawab} ${r.kegiatan}`.toLowerCase();
+        return matchJenis && (!q || text.includes(q));
+      });
+
+      document.getElementById('rekapBody').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.kode || ''}</td>
+          <td>${r.jenis || ''}</td>
+          <td>${r.kegiatan || ''}</td>
+          <td>${r.asal_sekolah || ''}</td>
+          <td>${r.nama_penanggung_jawab || ''}</td>
+          <td>${r.kontak || ''}</td>
+          <td><button class="btn-hapus" onclick="deleteRegistration('${r.kode}')">Hapus</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">Belum ada data.</td></tr>';
+    }
+
+    window.deleteRegistration = async function(id) {
+      await refreshAuthStatus();
+      if (!authUser) {
+        alert('Silakan login akun Supabase Auth terlebih dahulu.');
+        return showPage('login');
+      }
+      const cleanId = String(id ?? '').trim();
+      if (!cleanId) return alert('Kode tidak valid.');
+      if (!confirm(`Hapus HANYA data dengan kode ${cleanId}?`)) return;
+
+      const { data, error } = await sb.from('pendaftaran_mgmp').delete().eq('kode', cleanId).select('kode');
+      if (error) return alert('Gagal menghapus: ' + error.message);
+      if (!data || data.length !== 1) return alert('Data tidak ditemukan atau tidak unik.');
+      await syncRegistrationsFromCloud();
+    };
+
+    function exportCSV() {
+      if (!registrationsCache.length) return alert('Tidak ada data.');
+      const headers = ['kode','jenis','kegiatan','asal_sekolah','nama_penanggung_jawab','nip','kontak'];
+      const csv = [headers.join(','), ...registrationsCache.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g,'""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rekap_mgmp_ips.csv';
+      a.click();
+    }
+
+    refreshAuthStatus();
+  </script>
 </body>
 </html>
