@@ -804,7 +804,9 @@
         <h2>Pendaftaran Workshop &amp; Lomba SMP.</h2>
         <p>Pilih jenis kegiatan di bawah ini. Kolom form akan menyesuaikan otomatis antara pendaftaran peserta <strong>Workshop</strong> dan pendaftaran tim <strong>Lomba SMP (1 Guru Pendamping + 3 Siswa)</strong>.</p>
       </div>
-
+<div class="alert-box warn" id="regClosedBanner" style="margin-bottom:18px;">
+        <strong>Pendaftaran Ditutup.</strong> Pendaftaran Workshop &amp; Lomba SMP sedang ditutup oleh panitia/admin.
+      </div>
       <div class="panel-card">
         <div class="mode-switcher" role="tablist" aria-label="Pilih Jenis Pendaftaran">
           <button type="button" class="mode-btn active" id="modeWorkshopBtn" data-mode="workshop">
@@ -1886,18 +1888,101 @@
     });
   }
 
+  let registrationOpenCache = true;
+
+  function applyRegistrationState(){
+    const isOpen = Boolean(registrationOpenCache);
+
+    document.querySelectorAll('[data-page="pendaftaran"]').forEach(el => {
+      const li = el.closest('li');
+      if (li && el.tagName === 'A') {
+        li.style.display = isOpen ? '' : 'none';
+      } else {
+        el.style.display = isOpen ? '' : 'none';
+      }
+    });
+
+    const closedBanner = document.getElementById('regClosedBanner');
+    if (closedBanner) closedBanner.classList.toggle('show', !isOpen);
+
+    const submitBtn = document.querySelector('#dynamicRegForm button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = !isOpen;
+
+    const regPage = document.getElementById('page-pendaftaran');
+    if (!isOpen && regPage && regPage.classList.contains('active')) {
+      showPage('beranda');
+    }
+  }
+
+  async function syncRegistrationSetting(){
+    if(!sb){
+      applyRegistrationState();
+      return;
+    }
+    const { data, error } = await sb
+      .from('pengaturan_web')
+      .select('nilai')
+      .eq('kunci', 'pendaftaran_buka')
+      .maybeSingle();
+
+    if(!error && data){
+      registrationOpenCache = String(data.nilai).toLowerCase() === 'true';
+    }
+    applyRegistrationState();
+    renderSessionCard();
+  }
+
+  window.toggleRegistrationStatus = async function(){
+    const user = getAuthUser();
+    if(!user){
+      alert('Hanya admin yang sudah login yang bisa mengubah status pendaftaran.');
+      return;
+    }
+    if(!sb){
+      alert('Koneksi Supabase belum aktif.');
+      return;
+    }
+
+    const nextOpen = !registrationOpenCache;
+    const { error } = await sb
+      .from('pengaturan_web')
+      .update({ nilai: String(nextOpen), updated_at: new Date().toISOString() })
+      .eq('kunci', 'pendaftaran_buka');
+
+    if(error){
+      alert('Gagal mengubah status pendaftaran: ' + error.message);
+      return;
+    }
+
+    registrationOpenCache = nextOpen;
+    applyRegistrationState();
+    renderSessionCard();
+    showLoginAlert(
+      nextOpen
+        ? 'Menu dan form <strong>Pendaftaran</strong> berhasil <strong>DIBUKA</strong>.'
+        : 'Menu dan form <strong>Pendaftaran</strong> berhasil <strong>DITUTUP</strong>.'
+    );
+  };
+
   function renderSessionCard(){
     const user = getAuthUser();
     if(!sessionStatusContent) return;
     if(user){
+      const statusLabel = registrationOpenCache
+        ? '<span class="badge badge-workshop">Pendaftaran Dibuka</span>'
+        : '<span class="badge badge-lomba">Pendaftaran Ditutup</span>';
+      const btnText = registrationOpenCache ? 'Tutup Pendaftaran' : 'Buka Pendaftaran';
+
       sessionStatusContent.innerHTML = `
         <p style="margin-top:0; font-size:14px; line-height:1.6;">
           <strong>Status:</strong> <span class="badge badge-workshop">Aktif (Supabase Auth)</span><br>
           <strong>Akun:</strong> ${escapeHtml(user.email)}<br>
           <strong>Akses:</strong> Admin / Panitia (Bisa Hapus &amp; Rekap)<br>
+          <strong>Status Form:</strong> ${statusLabel}<br>
           <strong>Login Terakhir:</strong> ${escapeHtml(user.loginAt || '-')}
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-brass btn-sm" onclick="toggleRegistrationStatus()">${btnText}</button>
           <button type="button" class="btn btn-contour btn-sm" onclick="showPage('rekap')">Buka Rekap Peserta</button>
           <button type="button" class="btn btn-sm" onclick="logoutUser()">Keluar (Logout)</button>
         </div>
@@ -1910,7 +1995,6 @@
       `;
     }
   }
-
   window.logoutUser = async function(){
     if(sb){
       await sb.auth.signOut();
