@@ -1647,19 +1647,37 @@
       showPage('login');
       return;
     }
-    if(!confirm(`Hapus data pendaftaran ${id}?`)) return;
+
+    const cleanId = String(id || '').trim();
+    if(!cleanId || cleanId === 'undefined' || cleanId === 'null'){
+      alert('Gagal menghapus: kode pendaftaran tidak valid.');
+      return;
+    }
+
+    if(!confirm(`Hapus HANYA data pendaftaran ${cleanId}?`)) return;
 
     if(sb){
-      const { error } = await sb.from('pendaftaran_mgmp').delete().eq('kode', id);
+      const { data, error } = await sb
+        .from('pendaftaran_mgmp')
+        .delete()
+        .eq('kode', cleanId)
+        .select('kode');
+
       if(error){
         alert('Gagal menghapus di Supabase: ' + error.message);
         return;
       }
+
+      if(!data || data.length === 0){
+        alert(`Data dengan kode ${cleanId} tidak ditemukan di Supabase.`);
+        return;
+      }
+
       await syncRegistrationsFromCloud();
       return;
     }
 
-    const next = getRegistrations().filter(x => x.id !== id);
+    const next = getRegistrations().filter(x => x.id !== cleanId);
     registrationsCache = next;
     saveLocalRegistrations(next);
     updateHomeCount();
