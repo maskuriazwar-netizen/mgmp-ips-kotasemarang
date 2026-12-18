@@ -1617,11 +1617,12 @@
 if (btnDownloadBuktiPdf) btnDownloadBuktiPdf.style.display = 'inline-flex';
 // window.downloadBuktiPDF(newItem, statusText);
 
-showRegAlert(`Pendaftaran <strong>${mode === 'workshop' ? 'Workshop' : 'Lomba SMP'}</strong> (${statusText}) berhasil dengan kode <strong>${code}</strong> untuk <strong>${escapeHtml(labelName)}</strong>. Klik tombol <strong>Unduh Bukti Pendaftaran (PDF)</strong> jika diperlukan.`);
-```[cite: 8]
-
-    showRegAlert(`Pendaftaran <strong>${mode === 'workshop' ? 'Workshop' : 'Lomba SMP'}</strong> (${statusText}) berhasil dengan kode <strong>${code}</strong> untuk <strong>${escapeHtml(labelName)}</strong>. Bukti PDF telah diunduh.`);
-  });
+showRegAlert(
+  "Pendaftaran <strong>" + (mode === "workshop" ? "Workshop" : "Lomba SMP") +
+  "</strong> (" + statusText + ") berhasil dengan kode <strong>" + code +
+  "</strong> untuk <strong>" + escapeHtml(labelName) +
+  "</strong>. Klik tombol <strong>Unduh Bukti Pendaftaran (PDF)</strong> jika diperlukan."
+);
 
   // ---- Rekap Pendaftaran (1 Siswa = 1 Kolom) ----
   let currentFilter = 'all';
