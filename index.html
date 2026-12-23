@@ -386,6 +386,22 @@
     .galeri-item.tall{grid-row:span 1;}
     .footer-grid{grid-template-columns:1fr 1fr;}
   }
+  /* ============ REKAP & INPUT DATA GURU IPS ============ */
+  .dropdown.dd-right{left:auto; right:0;}
+  .dropdown .dd-sep{display:block; margin:6px 12px 2px; padding-top:8px; border-top:1px solid var(--line); font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint);}
+  .recap-mini-stats.cols-4{grid-template-columns:repeat(4,1fr);}
+  .recap-toolbar select{padding:8px 12px; border:1px solid var(--line-strong); background:var(--paper); border-radius:var(--radius); font-size:13px;}
+  table.recap-table.guru-table{min-width:980px;}
+  table.recap-table.guru-table.compact{min-width:620px;}
+  .badge-negeri{background:#dceae4; color:#23463a; border:1px solid #8eb3a4;}
+  .badge-swasta{background:#f5e6cc; color:#6d4711; border:1px solid #d4aa6a;}
+  .guru-names{font-size:12px; color:var(--ink-soft); line-height:1.55;}
+  .check-row{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.55; color:var(--ink-soft); margin-bottom:18px;}
+  .check-row input{margin-top:4px; accent-color:var(--contour);}
+  .hp-field{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; opacity:0;}
+  .form-group .hint{font-size:11.5px; color:var(--ink-soft); line-height:1.45;}
+  tr.total-row td{font-weight:700; background:var(--paper-deep);}
+  @media (max-width:900px){ .recap-mini-stats.cols-4{grid-template-columns:1fr 1fr;} }
 </style>
 </head>
 <body>
@@ -443,8 +459,20 @@
           </div>
         </li>
 
-        <li><a href="#" data-page="pendaftaran">Pendaftaran</a></li>
-        <li><a href="#" data-page="rekap">Rekap</a></li>
+        <li class="has-dropdown">
+          <button class="navtop">Pendaftaran <span class="caret"></span></button>
+          <div class="dropdown">
+            <a href="#" data-page="pendaftaran">Pendaftaran Workshop &amp; Lomba</a>
+            <a href="#" data-page="input-guru">Pendataan Guru IPS</a>
+          </div>
+        </li>
+        <li class="has-dropdown admin-only-nav" style="display:none;">
+          <button class="navtop">Rekap <span class="caret"></span></button>
+          <div class="dropdown dd-right">
+            <a href="#" data-page="rekap">Rekap Pendaftaran Workshop &amp; Lomba</a>
+            <a href="#" data-page="rekap-guru">Rekap Data Guru IPS Negeri &amp; Swasta</a>
+          </div>
+        </li>
         <li>
           <button type="button" class="navtop nav-login-btn" id="navLoginBtn" data-page="login">
             Login User
@@ -994,7 +1022,7 @@
             <button type="submit" class="btn btn-solid">Kirim Pendaftaran →</button>
             <button type="button" class="btn btn-brass" id="btnDownloadBuktiPdf" style="display:none;" onclick="downloadLastBuktiPDF()">Unduh Bukti Pendaftaran (PDF)</button>
             <button type="reset" class="btn" id="resetRegBtn">Kosongkan Form</button>
-            <button type="button" class="btn btn-contour" data-page="rekap">Buka Rekap Pendaftaran</button>
+            <button type="button" class="btn btn-contour admin-only-btn" data-page="rekap" style="display:none;">Buka Rekap Pendaftaran</button>
           </div>
         </form>
       </div>
@@ -1098,6 +1126,158 @@
   </section>
 </div>
 
+<!-- ============ INPUT DATA GURU IPS ============ -->
+<div class="page" id="page-input-guru">
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <div class="eyebrow">Pendataan Guru IPS</div>
+        <h2>Pendataan Guru IPS SMP.</h2>
+        <p>Guru IPS SMP <strong>Negeri</strong> maupun <strong>Swasta</strong> se-Kota Semarang dimohon mengisi data berikut <strong>satu kali</strong>. Data dipakai MGMP untuk rekap guru IPS dan koordinasi kegiatan. Nomor HP dan NIP tidak ditampilkan kepada pengunjung umum.</p>
+      </div>
+
+      <div class="panel-card">
+        <div class="alert-box" id="guruAlertBox"></div>
+
+        <form id="guruForm" novalidate>
+          <div class="hp-field" aria-hidden="true"><label>Jangan diisi <input type="text" id="gHoney" tabindex="-1" autocomplete="off"></label></div>
+
+          <div class="form-section-box">
+            <div class="form-section-title">Identitas Guru</div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="gNama">Nama Lengkap &amp; Gelar *</label>
+                <input type="text" id="gNama" maxlength="120" placeholder="Contoh: Masguru, S.Pd.">
+              </div>
+              <div class="form-group">
+                <label for="gHp">No. HP / WA *</label>
+                <input type="tel" id="gHp" placeholder="Contoh: 081234567890">
+              </div>
+              <div class="form-group">
+                <label for="gPendidikan">Pendidikan Terakhir *</label>
+                <select id="gPendidikan">
+                  <option value="">-- Pilih --</option>
+                  <option>D3</option><option>S1</option><option>S2</option><option>S3</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gSertifikasi">Sertifikasi Pendidik *</label>
+                <select id="gSertifikasi">
+                  <option value="">-- Pilih --</option>
+                  <option>Sudah</option><option>Belum</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section-box">
+            <div class="form-section-title">Sekolah Tempat Mengajar</div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="gSekolah">Nama Sekolah (SMP) *</label>
+                <input type="text" id="gSekolah" list="gSekolahList" maxlength="150" placeholder="Contoh: SMP Negeri 40 Semarang" autocomplete="off">
+                <datalist id="gSekolahList"></datalist>
+                <span class="hint">Jika sekolah Anda muncul di daftar saran, pilih dari daftar agar penulisan seragam.</span>
+              </div>
+              <div class="form-group">
+                <label for="gStatusSekolah">Status Sekolah *</label>
+                <select id="gStatusSekolah">
+                  <option value="">-- Pilih --</option>
+                  <option>Negeri</option><option>Swasta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gKecamatan">Kecamatan *</label>
+                <select id="gKecamatan"><option value="">-- Pilih Kecamatan --</option></select>
+              </div>
+              <div class="form-group full">
+                <label for="gSubRayon">Sub Rayon *</label>
+                <select id="gSubRayon">
+                  <option value="">-- Pilih Sub Rayon --</option>
+                  <option value="Sub Rayon 01">Sub Rayon 01</option>
+                  <option value="Sub Rayon 02">Sub Rayon 02</option>
+                  <option value="Sub Rayon 03">Sub Rayon 03</option>
+                  <option value="Sub Rayon 04">Sub Rayon 04</option>
+                  <option value="Sub Rayon 05">Sub Rayon 05</option>
+                  <option value="Sub Rayon 06">Sub Rayon 06</option>
+                  <option value="Sub Rayon 07">Sub Rayon 07</option>
+                  <option value="Sub Rayon 08">Sub Rayon 08</option>
+                  <option value="Sub Rayon 09">Sub Rayon 09</option>
+                  <option value="Sub Rayon 10">Sub Rayon 10</option>
+                  <option value="Sub Rayon 11">Sub Rayon 11</option>
+                  <option value="Sub Rayon 12">Sub Rayon 12</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="gConsent"> <span>Saya menyatakan data di atas benar dan bersedia datanya digunakan MGMP IPS Kota Semarang untuk keperluan pendataan guru dan koordinasi kegiatan.</span></label>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-solid" id="guruSubmitBtn">Simpan Data Guru →</button>
+            <button type="reset" class="btn" id="guruResetBtn">Kosongkan Form</button>
+            <button type="button" class="btn btn-contour admin-only-btn" data-page="rekap-guru" style="display:none;">Lihat Rekap Guru IPS</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ REKAP DATA GURU IPS NEGERI & SWASTA ============ -->
+<div class="page" id="page-rekap-guru">
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <div class="eyebrow">Dashboard Rekap</div>
+        <h2>Rekap Data Guru IPS Negeri &amp; Swasta.</h2>
+        <p>Rekapitulasi guru IPS SMP se-Kota Semarang berdasarkan data yang diisi guru pada menu <strong>Pendataan Guru IPS</strong>. Pilih tampilan: daftar guru, ringkasan per sekolah, atau ringkasan per kecamatan.</p>
+      </div>
+
+      <div class="panel-card">
+        <div class="alert-box" id="guruRekapNote"></div>
+
+        <div class="recap-mini-stats cols-4">
+          <div class="mini-stat"><div class="k">Total Guru IPS</div><div class="v" id="gStatTotal">0</div></div>
+          <div class="mini-stat"><div class="k">Guru Sekolah Negeri</div><div class="v" id="gStatNegeri">0</div></div>
+          <div class="mini-stat"><div class="k">Guru Sekolah Swasta</div><div class="v" id="gStatSwasta">0</div></div>
+          <div class="mini-stat"><div class="k">Jumlah Sekolah</div><div class="v" id="gStatSekolah">0</div></div>
+        </div>
+
+        <div class="recap-toolbar">
+          <div class="recap-filters" id="guruViewChips">
+            <button type="button" class="filter-chip active" data-view="daftar">Daftar Guru</button>
+            <button type="button" class="filter-chip" data-view="sekolah">Per Sekolah</button>
+            <button type="button" class="filter-chip" data-view="kecamatan">Per Kecamatan</button>
+          </div>
+          <div class="recap-filters" id="guruStatusChips">
+            <button type="button" class="filter-chip active" data-status="all">Semua</button>
+            <button type="button" class="filter-chip" data-status="Negeri">Negeri</button>
+            <button type="button" class="filter-chip" data-status="Swasta">Swasta</button>
+          </div>
+        </div>
+        <div class="recap-toolbar">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="guruFilterKec"><option value="">Semua kecamatan</option></select>
+            <input type="text" id="guruSearch" placeholder="Cari nama guru, sekolah..." style="padding:8px 12px; border:1px solid var(--line-strong); background:var(--paper); border-radius:var(--radius); font-size:13px; min-width:230px;">
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sm btn-contour" id="guruExportBtn">Export CSV</button>
+            <button type="button" class="btn btn-sm" data-page="input-guru">+ Input Data Guru</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="recap-table guru-table" id="guruTable">
+            <thead id="guruTableHead"></thead>
+            <tbody id="guruTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 </main>
 
 <!-- ============ FOOTER ============ -->
@@ -1114,7 +1294,8 @@
           <li><a href="#" data-page="profil">Profil</a></li>
           <li><a href="#" data-page="kegiatan">Kegiatan</a></li>
           <li><a href="#" data-page="pendaftaran">Pendaftaran</a></li>
-          <li><a href="#" data-page="rekap">Rekap Peserta</a></li>
+          <li class="admin-only-nav" style="display:none;"><a href="#" data-page="rekap">Rekap Peserta</a></li>
+          <li class="admin-only-nav" style="display:none;"><a href="#" data-page="rekap-guru">Rekap Data Guru IPS</a></li>
           <li><a href="#" data-page="download">Download</a></li>
         </ul>
       </div>
@@ -1180,7 +1361,13 @@
         if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
       }, 60);
     }
+    if((pageId === 'rekap' || pageId === 'rekap-guru') && !getAuthUser()){
+      alert('Halaman Rekap hanya dapat diakses oleh Admin. Silakan login terlebih dahulu.');
+      pageId = 'login';
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-'+pageId));
+    }
     if(pageId === 'rekap'){ renderRecapTable(); }
+    if(pageId === 'rekap-guru' || pageId === 'input-guru'){ syncGuruFromCloud(); }
     if(pageId === 'login'){ renderSessionCard(); }
     closeMobileNav();
   }
@@ -1509,6 +1696,12 @@
   function updateLoginHeaderBtn(){
     const btn = document.getElementById('navLoginBtn');
     const user = getAuthUser();
+    document.querySelectorAll('.admin-only-nav').forEach(el => {
+      el.style.display = user ? '' : 'none';
+    });
+    document.querySelectorAll('.admin-only-btn').forEach(el => {
+      el.style.display = user ? 'inline-flex' : 'none';
+    });
     if(!btn) return;
     if(user){
       btn.textContent = `Akun (${user.role === 'panitia' ? 'Admin' : 'Guru'})`;
@@ -1867,6 +2060,7 @@
     }
     updateLoginHeaderBtn();
     renderSessionCard();
+    refreshGuruIfVisible();
   }
 
   if(quickDemoPanitiaBtn){
@@ -1915,9 +2109,10 @@
     const isOpen = Boolean(registrationOpenCache);
 
     document.querySelectorAll('[data-page="pendaftaran"]').forEach(el => {
-      const li = el.closest('li');
-      if (li && el.tagName === 'A') {
-        li.style.display = isOpen ? '' : 'none';
+      if (el.closest('.dropdown')) {
+        el.style.display = isOpen ? '' : 'none';
+      } else if (el.closest('li') && el.tagName === 'A') {
+        el.closest('li').style.display = isOpen ? '' : 'none';
       } else {
         el.style.display = isOpen ? '' : 'none';
       }
@@ -2005,6 +2200,7 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
           <button type="button" class="btn btn-brass btn-sm" onclick="toggleRegistrationStatus()">${btnText}</button>
           <button type="button" class="btn btn-contour btn-sm" onclick="showPage('rekap')">Buka Rekap Peserta</button>
+          <button type="button" class="btn btn-contour btn-sm" onclick="showPage('rekap-guru')">Buka Rekap Guru IPS</button>
           <button type="button" class="btn btn-sm" onclick="logoutUser()">Keluar (Logout)</button>
         </div>
       `;
@@ -2031,6 +2227,274 @@
       refreshAuthSession();
     });
   }
+
+  // =====================================================================
+  //  DATA GURU IPS NEGERI & SWASTA — Input + Rekap
+  //  Tabel Supabase: data_guru_ips (lengkap, hanya admin)
+  //                  guru_ips_publik (tanpa NIP/HP/email, untuk pengunjung)
+  //  SQL-nya ada di file tambahan-data-guru.sql
+  // =====================================================================
+  const KECAMATAN_SMG = ['Banyumanik','Candisari','Gajahmungkur','Gayamsari','Genuk','Gunungpati','Mijen','Ngaliyan','Pedurungan','Semarang Barat','Semarang Selatan','Semarang Tengah','Semarang Timur','Semarang Utara','Tembalang','Tugu'];
+  let guruCache = [];
+  let guruError = '';
+  let guruFullAccess = false;
+  let guruStatusFilter = 'all';
+  let guruView = 'daftar';
+
+  const gEl = id => document.getElementById(id);
+  const normSekolah = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+  (function fillKecamatanOptions(){
+    const opts = KECAMATAN_SMG.map(k => `<option value="${k}">${k}</option>`).join('');
+    gEl('gKecamatan').insertAdjacentHTML('beforeend', opts);
+    gEl('guruFilterKec').insertAdjacentHTML('beforeend', opts);
+  })();
+
+  function mapGuruRow(r){
+    return {
+      id: r.id,
+      nama: r.nama || '-',
+      pendidikan: r.pendidikan || '-',
+      sertifikasi: r.sertifikasi || '-',
+      sekolah: r.asal_sekolah || '-',
+      statusSekolah: r.status_sekolah || '-',
+      kecamatan: r.kecamatan || '-',
+      subRayon: r.sub_rayon || '-',
+      hp: r.kontak_wa || '',
+      createdAt: r.created_at ? String(r.created_at).slice(0, 16).replace('T', ' ') : ''
+    };
+  }
+
+  async function syncGuruFromCloud(){
+    if(!sb){
+      guruCache = []; guruError = 'Koneksi Supabase belum aktif.'; renderGuruRekap(); return;
+    }
+    const admin = !!getAuthUser();
+    const { data, error } = await sb
+      .from(admin ? 'data_guru_ips' : 'guru_ips_publik')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if(error){
+      guruCache = []; guruError = error.message || 'Gagal memuat data.';
+    } else {
+      guruCache = (data || []).map(mapGuruRow); guruError = ''; guruFullAccess = admin;
+    }
+    renderGuruRekap();
+    refreshSekolahSuggestions();
+  }
+
+  function refreshGuruIfVisible(){
+    const a = gEl('page-rekap-guru'), b = gEl('page-input-guru');
+    if((a && a.classList.contains('active')) || (b && b.classList.contains('active'))) syncGuruFromCloud();
+  }
+
+  // saran nama sekolah (agar penulisan seragam) + isi otomatis status & kecamatan
+  function refreshSekolahSuggestions(){
+    const seen = new Map();
+    guruCache.forEach(g => { const k = normSekolah(g.sekolah); if(k && !seen.has(k)) seen.set(k, g); });
+    gEl('gSekolahList').innerHTML = Array.from(seen.values())
+      .sort((x, y) => x.sekolah.localeCompare(y.sekolah, 'id'))
+      .map(g => `<option value="${escapeHtml(g.sekolah)}"></option>`).join('');
+  }
+  gEl('gSekolah').addEventListener('change', () => {
+    const k = normSekolah(gEl('gSekolah').value);
+    const hit = guruCache.find(g => normSekolah(g.sekolah) === k);
+    if(hit){
+      if(hit.statusSekolah === 'Negeri' || hit.statusSekolah === 'Swasta') gEl('gStatusSekolah').value = hit.statusSekolah;
+      if(KECAMATAN_SMG.includes(hit.kecamatan)) gEl('gKecamatan').value = hit.kecamatan;
+      if(hit.subRayon && hit.subRayon !== '-') gEl('gSubRayon').value = hit.subRayon;
+    }
+  });
+
+  // ---- Form input data guru ----
+  const guruAlertBox = gEl('guruAlertBox');
+  function showGuruAlert(msg, isWarn = false){
+    guruAlertBox.innerHTML = msg;
+    guruAlertBox.classList.toggle('warn', isWarn);
+    guruAlertBox.classList.add('show');
+    guruAlertBox.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  gEl('guruForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if(gEl('gHoney').value) return;                       // jebakan spam (bot)
+    const v = id => gEl(id).value.trim();
+    const nama = v('gNama'), hp = v('gHp').replace(/[\s\-().]/g, '');
+    const row = {
+      nama,
+      pendidikan: v('gPendidikan'),
+      sertifikasi: v('gSertifikasi'),
+      asal_sekolah: v('gSekolah'),
+      status_sekolah: v('gStatusSekolah'),
+      kecamatan: v('gKecamatan'),
+      sub_rayon: v('gSubRayon'),
+      kontak_wa: hp
+    };
+
+    if(nama.length < 3 || !row.pendidikan || !row.sertifikasi ||
+       row.asal_sekolah.length < 3 || !row.status_sekolah || !row.kecamatan || !row.sub_rayon || !hp){
+      showGuruAlert('Mohon lengkapi semua kolom bertanda <strong>*</strong>.', true); return;
+    }
+    if(!/^(\+62|62|0)8\d{7,12}$/.test(hp)){
+      showGuruAlert('Nomor HP/WA tidak valid. Contoh yang benar: <strong>081234567890</strong>.', true); return;
+    }
+    if(!gEl('gConsent').checked){
+      showGuruAlert('Centang pernyataan persetujuan terlebih dahulu.', true); return;
+    }
+    if(!sb){
+      showGuruAlert('Koneksi Supabase belum aktif. Muat ulang halaman lalu coba lagi.', true); return;
+    }
+
+    const btn = gEl('guruSubmitBtn'); btn.disabled = true;
+    const { error } = await sb.from('data_guru_ips').insert([row]);
+    btn.disabled = false;
+
+    if(error){
+      if(error.code === '23505'){
+        showGuruAlert('Data dengan <strong>NIP/NUPTK</strong> tersebut sudah tersimpan sebelumnya. Jika ada yang perlu diperbaiki, hubungi admin MGMP.', true);
+      } else if(error.code === '42501' || /permission denied|row-level security/i.test(error.message)){
+        showGuruAlert('Izin database belum diatur. Admin perlu menjalankan file <strong>tambahan-data-guru.sql</strong> di Supabase.', true);
+      } else if(/does not exist|schema cache/i.test(error.message)){
+        showGuruAlert('Tabel <strong>data_guru_ips</strong> belum dibuat. Admin perlu menjalankan file <strong>tambahan-data-guru.sql</strong> di Supabase.', true);
+      } else {
+        showGuruAlert('Data gagal disimpan: ' + escapeHtml(error.message), true);
+      }
+      return;
+    }
+
+    gEl('guruForm').reset();
+    showGuruAlert('Terima kasih, data <strong>' + escapeHtml(nama) + '</strong> (' + escapeHtml(row.asal_sekolah) + ') berhasil disimpan.');
+    syncGuruFromCloud();
+  });
+
+  // ---- Rekap data guru ----
+  gEl('guruViewChips').querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
+    gEl('guruViewChips').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active'); guruView = chip.dataset.view; renderGuruRekap();
+  }));
+  gEl('guruStatusChips').querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
+    gEl('guruStatusChips').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active'); guruStatusFilter = chip.dataset.status; renderGuruRekap();
+  }));
+  gEl('guruFilterKec').addEventListener('change', renderGuruRekap);
+  gEl('guruSearch').addEventListener('input', renderGuruRekap);
+
+  function guruFiltered(){
+    const q = (gEl('guruSearch').value || '').toLowerCase().trim();
+    const kec = gEl('guruFilterKec').value;
+    return guruCache.filter(g =>
+      (guruStatusFilter === 'all' || g.statusSekolah === guruStatusFilter) &&
+      (!kec || g.kecamatan === kec) &&
+      (!q || [g.nama, g.sekolah, g.kecamatan, g.subRayon, g.hp].join(' ').toLowerCase().includes(q))
+    );
+  }
+
+  const statusBadge = s => s === 'Negeri' ? '<span class="badge badge-negeri">Negeri</span>'
+                         : s === 'Swasta' ? '<span class="badge badge-swasta">Swasta</span>' : escapeHtml(s);
+  const emptyRow = (cols, msg) => `<tr><td colspan="${cols}" style="text-align:center; padding:26px; color:var(--ink-soft);">${msg}</td></tr>`;
+
+  function renderGuruRekap(){
+    const all = guruCache;
+    gEl('gStatTotal').textContent  = all.length;
+    gEl('gStatNegeri').textContent = all.filter(g => g.statusSekolah === 'Negeri').length;
+    gEl('gStatSwasta').textContent = all.filter(g => g.statusSekolah === 'Swasta').length;
+    gEl('gStatSekolah').textContent = new Set(all.map(g => normSekolah(g.sekolah))).size;
+
+    const note = gEl('guruRekapNote');
+    if(guruError){
+      const setup = /does not exist|schema cache|permission denied|42501/i.test(guruError)
+        ? ' Kemungkinan tabel belum dibuat: jalankan file <strong>tambahan-data-guru.sql</strong> di Supabase SQL Editor.' : '';
+      note.innerHTML = 'Data guru belum dapat dimuat: <strong>' + escapeHtml(guruError) + '</strong>.' + setup;
+      note.classList.add('warn'); note.classList.add('show');
+    } else if(!getAuthUser()){
+      note.innerHTML = 'Demi privasi, <strong>NIP/NUPTK, nomor HP, dan email</strong> guru hanya tampil untuk admin yang sudah <a href="#" onclick="showPage(\'login\'); return false;" style="text-decoration:underline;">login</a>.';
+      note.classList.remove('warn'); note.classList.add('show');
+    } else {
+      note.classList.remove('show', 'warn');
+    }
+
+    const list = guruFiltered();
+    const full = guruFullAccess && !!getAuthUser();
+    const table = gEl('guruTable'), head = gEl('guruTableHead'), body = gEl('guruTableBody');
+    table.classList.toggle('compact', guruView !== 'daftar');
+
+    if(guruView === 'daftar'){
+      const cols = ['No', 'Nama Guru', 'Pendidikan', 'Sertifikasi', 'Asal Sekolah', 'Status Sekolah', 'Kecamatan', 'Sub Rayon'].concat(full ? ['Kontak WA', 'Aksi'] : []);
+      head.innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      if(!list.length){ body.innerHTML = emptyRow(cols.length, 'Belum ada data guru yang sesuai dengan filter.'); return; }
+      body.innerHTML = list.map((g, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(g.nama)}</strong></td>
+        <td>${escapeHtml(g.pendidikan)}</td>
+        <td>${escapeHtml(g.sertifikasi)}</td>
+        <td>${escapeHtml(g.sekolah)}</td>
+        <td>${statusBadge(g.statusSekolah)}</td>
+        <td>${escapeHtml(g.kecamatan)}</td>
+        <td>${escapeHtml(g.subRayon)}</td>
+        ${full ? `<td style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">${escapeHtml(g.hp)}</td>
+        <td><button type="button" class="btn btn-sm" onclick="deleteGuru('${escapeHtml(g.id)}')">Hapus</button></td>` : ''}
+      </tr>`).join('');
+      return;
+    }
+
+    if(guruView === 'sekolah'){
+      head.innerHTML = '<tr><th>No</th><th>Asal Sekolah</th><th>Status</th><th>Kecamatan</th><th>Jumlah Guru IPS</th><th>Nama Guru</th></tr>';
+      const map = new Map();
+      list.forEach(g => {
+        const k = normSekolah(g.sekolah);
+        if(!map.has(k)) map.set(k, { sekolah:g.sekolah, status:g.statusSekolah, kec:g.kecamatan, gurus:[] });
+        map.get(k).gurus.push(g.nama);
+      });
+      const rows = Array.from(map.values()).sort((a, b) => a.sekolah.localeCompare(b.sekolah, 'id'));
+      if(!rows.length){ body.innerHTML = emptyRow(6, 'Belum ada data sekolah yang sesuai dengan filter.'); return; }
+      body.innerHTML = rows.map((r, i) => `<tr>
+        <td>${i + 1}</td><td><strong>${escapeHtml(r.sekolah)}</strong></td><td>${statusBadge(r.status)}</td>
+        <td>${escapeHtml(r.kec)}</td><td><strong>${r.gurus.length}</strong></td>
+        <td class="guru-names">${r.gurus.map(escapeHtml).join('<br>')}</td></tr>`).join('');
+      return;
+    }
+
+    // per kecamatan
+    head.innerHTML = '<tr><th>No</th><th>Kecamatan</th><th>Guru Negeri</th><th>Guru Swasta</th><th>Total Guru</th><th>Jumlah Sekolah</th></tr>';
+    let tN = 0, tS = 0;
+    const kecRows = KECAMATAN_SMG.map((k, i) => {
+      const gs = list.filter(g => g.kecamatan === k);
+      const n = gs.filter(g => g.statusSekolah === 'Negeri').length, s = gs.filter(g => g.statusSekolah === 'Swasta').length;
+      tN += n; tS += s;
+      return `<tr><td>${i + 1}</td><td><strong>${k}</strong></td><td>${n}</td><td>${s}</td><td><strong>${n + s}</strong></td><td>${new Set(gs.map(g => normSekolah(g.sekolah))).size}</td></tr>`;
+    }).join('');
+    body.innerHTML = kecRows + `<tr class="total-row"><td></td><td>Total</td><td>${tN}</td><td>${tS}</td><td>${tN + tS}</td><td>${new Set(list.map(g => normSekolah(g.sekolah))).size}</td></tr>`;
+  }
+
+  window.deleteGuru = async function(id){
+    if(!getAuthUser()){ alert('Silakan login sebagai admin terlebih dahulu.'); showPage('login'); return; }
+    if(!sb) return;
+    const g = guruCache.find(x => x.id === id);
+    if(!confirm('Hapus data guru ' + (g ? g.nama : '') + '?')) return;
+    const { data, error } = await sb.from('data_guru_ips').delete().eq('id', id).select('id');
+    if(error){ alert('Gagal menghapus: ' + error.message); return; }
+    if(!data || !data.length){ alert('Data tidak terhapus. Periksa izin (policy) tabel di Supabase.'); return; }
+    syncGuruFromCloud();
+  };
+
+  gEl('guruExportBtn').addEventListener('click', () => {
+    const list = guruFiltered();
+    if(!list.length){ alert('Tidak ada data untuk di-export.'); return; }
+    const full = guruFullAccess && !!getAuthUser();
+    const headers = ['No', 'Nama Guru', 'Pendidikan', 'Sertifikasi', 'Asal Sekolah', 'Status Sekolah', 'Kecamatan', 'Sub Rayon'].concat(full ? ['No HP/WA'] : [], ['Waktu Input']);
+    const cell = v => {
+      let s = String(v ?? '');
+      if(/^\+?\d{8,}$/.test(s)) s = '="' + s + '"';        // angka panjang (NIP/HP) tetap utuh di Excel
+      else if(/^[=+@]/.test(s)) s = "'" + s;               // cegah formula injection
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const lines = [headers.map(cell).join(';')];
+    list.forEach((g, i) => lines.push([i + 1, g.nama, g.pendidikan, g.sertifikasi, g.sekolah, g.statusSekolah, g.kecamatan, g.subRayon].concat(full ? [g.hp] : [], [g.createdAt]).map(cell).join(';')));
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'rekap-data-guru-ips-semarang.csv'; a.click();
+    URL.revokeObjectURL(url);
+  });
 
   setFormMode('workshop');
   updateHomeCount();
