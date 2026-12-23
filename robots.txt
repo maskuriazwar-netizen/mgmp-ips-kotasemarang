@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mgmp-ips-kotasemarang.vercel.app/sitemap.xml
