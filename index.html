@@ -481,23 +481,23 @@
   }
   .kta-field{
     position:absolute;
-    left:44.5%;
-    right:5%;
+    left:45.2%;
+    right:19%;
     font-family:'Inter',sans-serif;
     font-weight:700;
     color:#0b2358;
-    font-size:clamp(8.5px, 1.15vw, 13px);
-    line-height:1.15;
+    font-size:clamp(7.5px, 0.92vw, 11px);
+    line-height:1.1;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
     text-align:left;
   }
-  .kta-f-nama{top:39.2%;}
-  .kta-f-id{top:46.2%;}
-  .kta-f-sekolah{top:53.0%;}
-  .kta-f-jabatan{top:59.8%;}
-  .kta-f-keanggotaan{top:66.6%;}
+  .kta-f-nama{top:37.2%;}
+  .kta-f-id{top:43.8%;}
+  .kta-f-sekolah{top:50.3%;}
+  .kta-f-jabatan{top:56.9%;}
+  .kta-f-keanggotaan{top:63.5%;}
 </style>
 </head>
 <body>
@@ -2707,15 +2707,15 @@
 
     doc.setTextColor(11, 35, 88);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.2);
+    doc.setFontSize(5.2);
 
-    const xVal = 38.2; // tepat di kanan tanda titik dua (:)
-    const maxW = 43.0;
-    doc.text(String(g.nama || '-').slice(0, 36), xVal, 22.3, { maxWidth: maxW });
-    doc.text(String(g.idAnggota || '-'), xVal, 26.1, { maxWidth: maxW });
-    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 29.8, { maxWidth: maxW });
-    doc.text(String(jabatan).slice(0, 32), xVal, 33.5, { maxWidth: maxW });
-    doc.text(String(keanggotaan).slice(0, 32), xVal, 37.2, { maxWidth: maxW });
+    const xVal = 38.8; // tepat di kanan tanda titik dua (:)
+    const maxW = 29.5;
+    doc.text(String(g.nama || '-').slice(0, 36), xVal, 21.1, { maxWidth: maxW });
+    doc.text(String(g.idAnggota || '-'), xVal, 24.7, { maxWidth: maxW });
+    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 28.2, { maxWidth: maxW });
+    doc.text(String(jabatan).slice(0, 32), xVal, 31.8, { maxWidth: maxW });
+    doc.text(String(keanggotaan).slice(0, 32), xVal, 35.4, { maxWidth: maxW });
 
     // Halaman 2: Tampak Belakang
     doc.addPage([85.6, 54], 'landscape');
