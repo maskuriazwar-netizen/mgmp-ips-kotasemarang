@@ -376,7 +376,7 @@
     position:fixed;
     inset:0;
     background:rgba(18,28,39,0.45);
-    z-index:1040;
+    z-index:900;
   }
   .nav-backdrop.open{display:block;}
 
@@ -402,6 +402,7 @@
       -webkit-overflow-scrolling:touch;
       box-shadow:0 16px 40px rgba(18,28,39,0.28);
       display:flex;
+      pointer-events:auto;
     }
     nav.mainnav.open{transform:translateX(0);}
     nav.mainnav > ul{flex-direction:column; width:100%; align-items:stretch; gap:0;}
