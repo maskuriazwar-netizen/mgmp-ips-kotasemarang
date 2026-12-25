@@ -2707,15 +2707,15 @@
 
     doc.setTextColor(11, 35, 88);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.2);
+    doc.setFontSize(4.9);
 
-    const xVal = 38.2; // tepat di kanan tanda titik dua (:)
-    const maxW = 30.0;
-    doc.text(String(g.nama || '-').slice(0, 36), xVal, 23.1, { maxWidth: maxW });
-    doc.text(String(g.idAnggota || '-'), xVal, 26.9, { maxWidth: maxW });
-    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 30.6, { maxWidth: maxW });
-    doc.text(String(jabatan).slice(0, 32), xVal, 34.3, { maxWidth: maxW });
-    doc.text(String(keanggotaan).slice(0, 32), xVal, 38.0, { maxWidth: maxW });
+    const xVal = 39.2; // tepat di kanan tanda titik dua (:)
+    const maxW = 26.5;
+    doc.text(String(g.nama || '-').slice(0, 36), xVal, 21.8, { maxWidth: maxW });
+    doc.text(String(g.idAnggota || '-'), xVal, 25.3, { maxWidth: maxW });
+    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 28.8, { maxWidth: maxW });
+    doc.text(String(jabatan).slice(0, 32), xVal, 32.3, { maxWidth: maxW });
+    doc.text(String(keanggotaan).slice(0, 32), xVal, 35.8, { maxWidth: maxW });
 
     // Halaman 2: Tampak Belakang
     doc.addPage([85.6, 54], 'landscape');
