@@ -72,8 +72,8 @@
 
   /* ============ HEADER ============ */
   header{
-    position:sticky; top:0; z-index:100;
-    background:rgba(237,230,214,0.92);
+    position:sticky; top:0; z-index:500;
+    background:rgba(237,230,214,0.96);
     backdrop-filter:blur(6px);
     border-bottom:1px solid var(--line-strong);
   }
@@ -126,7 +126,10 @@
     box-shadow:0 12px 24px rgba(31,45,61,0.12);
     z-index:120;
   }
-  li.has-dropdown:hover .dropdown, li.has-dropdown.open .dropdown{opacity:1; visibility:visible; transform:translateY(0);}
+  @media (hover:hover) and (min-width:1025px){
+    li.has-dropdown:hover .dropdown{opacity:1; visibility:visible; transform:translateY(0);}
+  }
+  li.has-dropdown.open .dropdown{opacity:1; visibility:visible; transform:translateY(0);}
   .dropdown a{display:block; padding:9px 12px; font-size:13px; color:var(--ink-soft); border-left:2px solid transparent;}
   .dropdown a:hover{border-left-color:var(--pin); color:var(--ink); background:var(--paper);}
 
@@ -141,7 +144,7 @@
     white-space:nowrap;
     padding:10px 0;
     position:relative;
-    z-index:2;
+    z-index:1;
   }
   .marquee-track{
     display:inline-flex;
@@ -368,14 +371,39 @@
   .foot-bottom{display:flex; justify-content:space-between; padding-top:22px; font-family:'JetBrains Mono',monospace; font-size:11px; color:rgba(246,241,230,0.45); flex-wrap:wrap; gap:10px;}
 
   @media (max-width:1024px){
-    nav.mainnav{position:fixed; top:71px; left:0; right:0; bottom:0; background:var(--paper); flex-direction:column; align-items:stretch; padding:20px; transform:translateX(100%); transition:transform .25s ease; overflow-y:auto;}
+    .headbar{padding:12px 18px;}
+    nav.mainnav{
+      position:fixed; top:70px; left:0; right:0; bottom:0;
+      z-index:999;
+      background:var(--paper-light);
+      flex-direction:column; align-items:stretch;
+      padding:16px 20px 40px;
+      transform:translateX(105%);
+      transition:transform .25s ease;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      box-shadow:0 16px 40px rgba(18,28,39,0.28);
+    }
     nav.mainnav.open{transform:translateX(0);}
-    nav.mainnav > ul{flex-direction:column; width:100%; align-items:stretch;}
+    nav.mainnav > ul{flex-direction:column; width:100%; align-items:stretch; gap:0;}
     nav.mainnav > ul > li{width:100%;}
-    nav.mainnav > ul > li > a, nav.mainnav > ul > li > button.navtop{width:100%; justify-content:space-between; padding:15px 6px; border-bottom:1px solid var(--line);}
-    .dropdown{position:static; opacity:1; visibility:visible; transform:none; display:none; border:none; box-shadow:none; background:var(--paper-deep); padding:0 0 0 14px;}
-    li.has-dropdown.open .dropdown{display:block;}
-    .burger{display:flex;}
+    nav.mainnav > ul > li > a, nav.mainnav > ul > li > button.navtop{
+      width:100%; justify-content:space-between;
+      padding:14px 8px; border-bottom:1px solid var(--line);
+      font-size:12.5px;
+    }
+    .nav-login-btn{margin-left:0 !important; margin-top:10px; justify-content:center !important;}
+    .dropdown, .dropdown.dd-right{
+      position:static !important; left:auto !important; right:auto !important;
+      opacity:1 !important; visibility:visible !important; transform:none !important;
+      display:none; min-width:0; width:100%;
+      border:none; border-left:3px solid var(--brass);
+      box-shadow:none; background:var(--paper-deep);
+      padding:4px 0 8px 10px; z-index:auto;
+    }
+    li.has-dropdown.open > .dropdown{display:block;}
+    .dropdown a{padding:10px 12px; font-size:13.5px;}
+    .burger{display:flex; z-index:1001;}
   }
   @media (max-width:900px){
     .stat-strip .wrap{grid-template-columns:1fr 1fr;}
@@ -555,7 +583,7 @@
   </div>
 </header>
 
-<main style="position:relative; z-index:1;">
+<main style="position:relative; z-index:10;">
 
 <!-- ============ BERANDA ============ -->
 <div class="page active" id="page-beranda">
