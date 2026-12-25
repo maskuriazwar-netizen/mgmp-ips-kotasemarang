@@ -370,19 +370,38 @@
   footer ul li a:hover{color:var(--paper);}
   .foot-bottom{display:flex; justify-content:space-between; padding-top:22px; font-family:'JetBrains Mono',monospace; font-size:11px; color:rgba(246,241,230,0.45); flex-wrap:wrap; gap:10px;}
 
+  /* Overlay menu mobile */
+  .nav-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(18,28,39,0.45);
+    z-index:1040;
+  }
+  .nav-backdrop.open{display:block;}
+
   @media (max-width:1024px){
+    header{
+      z-index:1000;
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+      background:var(--paper);
+    }
     .headbar{padding:12px 18px;}
     nav.mainnav{
-      position:fixed; top:70px; left:0; right:0; bottom:0;
-      z-index:999;
+      position:fixed;
+      top:var(--header-h, 71px);
+      left:0; right:0; bottom:0;
+      z-index:1100;
       background:var(--paper-light);
       flex-direction:column; align-items:stretch;
-      padding:16px 20px 40px;
-      transform:translateX(105%);
+      padding:16px 20px 48px;
+      transform:translateX(100%);
       transition:transform .25s ease;
       overflow-y:auto;
       -webkit-overflow-scrolling:touch;
       box-shadow:0 16px 40px rgba(18,28,39,0.28);
+      display:flex;
     }
     nav.mainnav.open{transform:translateX(0);}
     nav.mainnav > ul{flex-direction:column; width:100%; align-items:stretch; gap:0;}
@@ -392,7 +411,7 @@
       padding:14px 8px; border-bottom:1px solid var(--line);
       font-size:12.5px;
     }
-    .nav-login-btn{margin-left:0 !important; margin-top:10px; justify-content:center !important;}
+    .nav-login-btn{margin-left:0 !important; margin-top:12px; justify-content:center !important;}
     .dropdown, .dropdown.dd-right{
       position:static !important; left:auto !important; right:auto !important;
       opacity:1 !important; visibility:visible !important; transform:none !important;
@@ -401,9 +420,10 @@
       box-shadow:none; background:var(--paper-deep);
       padding:4px 0 8px 10px; z-index:auto;
     }
-    li.has-dropdown.open > .dropdown{display:block;}
-    .dropdown a{padding:10px 12px; font-size:13.5px;}
-    .burger{display:flex; z-index:1001;}
+    li.has-dropdown.open > .dropdown{display:block !important;}
+    li.has-dropdown.open > .navtop .caret{transform:rotate(225deg); margin-top:3px;}
+    .dropdown a{padding:11px 12px; font-size:13.5px;}
+    .burger{display:flex; position:relative; z-index:1150;}
   }
   @media (max-width:900px){
     .stat-strip .wrap{grid-template-columns:1fr 1fr;}
@@ -480,24 +500,24 @@
     object-fit:cover;
   }
   .kta-field{
-  position:absolute;
-  left:45.2%;
-  right:22%;
-  font-family:'Inter',sans-serif;
-  font-weight:700;
-  color:#0b2358;
-  font-size:clamp(8px, 1.05vw, 12px);
-  line-height:1.15;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  text-align:left;
-}
-.kta-f-nama{top:38.2%;}
-.kta-f-id{top:45.2%;}
-.kta-f-sekolah{top:52.0%;}
-.kta-f-jabatan{top:58.8%;}
-.kta-f-keanggotaan{top:65.6%;}
+    position:absolute;
+    left:44.5%;
+    right:19%;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    color:#0b2358;
+    font-size:clamp(8.5px, 1.15vw, 13px);
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-align:left;
+  }
+  .kta-f-nama{top:40.2%;}
+  .kta-f-id{top:47.2%;}
+  .kta-f-sekolah{top:54.0%;}
+  .kta-f-jabatan{top:60.8%;}
+  .kta-f-keanggotaan{top:67.6%;}
 </style>
 </head>
 <body>
@@ -582,6 +602,7 @@
     </button>
   </div>
 </header>
+<div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
 <main style="position:relative; z-index:10;">
 
@@ -1510,14 +1531,40 @@
   // ---- Mobile nav ----
   const burgerBtn = document.getElementById('burgerBtn');
   const mainnav = document.getElementById('mainnav');
-  burgerBtn.addEventListener('click', ()=> mainnav.classList.toggle('open'));
+  const navBackdrop = document.getElementById('navBackdrop');
+  const headerEl = document.querySelector('header');
+
+  function syncHeaderHeight(){
+    if(!headerEl) return;
+    const h = Math.ceil(headerEl.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--header-h', h + 'px');
+  }
+  syncHeaderHeight();
+  window.addEventListener('resize', syncHeaderHeight);
+
+  function setMobileNav(open){
+    syncHeaderHeight();
+    mainnav.classList.toggle('open', open);
+    if(navBackdrop) navBackdrop.classList.toggle('open', open);
+    burgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  burgerBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    setMobileNav(!mainnav.classList.contains('open'));
+  });
+  if(navBackdrop){
+    navBackdrop.addEventListener('click', ()=> closeMobileNav());
+  }
   function closeMobileNav(){
-    mainnav.classList.remove('open');
+    setMobileNav(false);
     document.querySelectorAll('li.has-dropdown.open').forEach(li=>li.classList.remove('open'));
   }
   document.querySelectorAll('li.has-dropdown > .navtop').forEach(btn=>{
     btn.addEventListener('click', (e)=>{
       if(window.innerWidth <= 1024){
+        e.preventDefault();
         e.stopPropagation();
         const li = btn.closest('li');
         const wasOpen = li.classList.contains('open');
@@ -2709,17 +2756,13 @@
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(4.9);
 
-    doc.setTextColor(11, 35, 88);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(4.9);
-
-    const xVal = 39.2;
-    const maxW = 24.5;
-    doc.text(String(g.nama || '-').slice(0, 36), xVal, 21.9, { maxWidth: maxW });
-    doc.text(String(g.idAnggota || '-'), xVal, 25.6, { maxWidth: maxW });
-    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 29.3, { maxWidth: maxW });
-    doc.text(String(jabatan).slice(0, 32), xVal, 33.0, { maxWidth: maxW });
-    doc.text(String(keanggotaan).slice(0, 32), xVal, 36.7, { maxWidth: maxW });
+    const xVal = 39.2; // tepat di kanan tanda titik dua (:)
+    const maxW = 26.5;
+    doc.text(String(g.nama || '-').slice(0, 36), xVal, 21.8, { maxWidth: maxW });
+    doc.text(String(g.idAnggota || '-'), xVal, 25.3, { maxWidth: maxW });
+    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 28.8, { maxWidth: maxW });
+    doc.text(String(jabatan).slice(0, 32), xVal, 32.3, { maxWidth: maxW });
+    doc.text(String(keanggotaan).slice(0, 32), xVal, 35.8, { maxWidth: maxW });
 
     // Halaman 2: Tampak Belakang
     doc.addPage([85.6, 54], 'landscape');
