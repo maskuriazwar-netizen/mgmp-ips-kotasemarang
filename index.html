@@ -402,6 +402,74 @@
   .form-group .hint{font-size:11.5px; color:var(--ink-soft); line-height:1.45;}
   tr.total-row td{font-weight:700; background:var(--paper-deep);}
   @media (max-width:900px){ .recap-mini-stats.cols-4{grid-template-columns:1fr 1fr;} }
+
+  /* ============ KARTU ANGGOTA GURU IPS (TEMPLATE KTA RESMI) ============ */
+  .member-card-preview-wrap{
+    display:none;
+    margin-top:24px;
+    padding:24px;
+    background:var(--paper-deep);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    text-align:center;
+  }
+  .member-card-preview-wrap.show{display:block;}
+  .kta-pair-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    max-width:920px;
+    margin:14px auto 18px;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    .kta-pair-grid{grid-template-columns:1fr;}
+  }
+  .kta-card-box{
+    text-align:left;
+  }
+  .kta-side-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .kta-canvas-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:1218 / 638;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 12px 28px rgba(18,28,39,0.22);
+    background:#0d2b6b;
+  }
+  .kta-canvas-wrap img.kta-bg{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+  }
+  .kta-field{
+    position:absolute;
+    left:44.5%;
+    right:5%;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    color:#0b2358;
+    font-size:clamp(8.5px, 1.15vw, 13px);
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-align:left;
+  }
+  .kta-f-nama{top:39.2%;}
+  .kta-f-id{top:46.2%;}
+  .kta-f-sekolah{top:53.0%;}
+  .kta-f-jabatan{top:59.8%;}
+  .kta-f-keanggotaan{top:66.6%;}
 </style>
 </head>
 <body>
@@ -1219,6 +1287,20 @@
             <button type="button" class="btn btn-contour admin-only-btn" data-page="rekap-guru" style="display:none;">Lihat Rekap Guru IPS</button>
           </div>
         </form>
+
+        <!-- PRATINJAU & DOWNLOAD KARTU ANGGOTA -->
+        <div class="member-card-preview-wrap" id="memberCardPreviewWrap">
+          <div class="eyebrow" style="justify-content:center; margin-bottom:6px;">Kartu Anggota Digital (Depan &amp; Belakang)</div>
+          <h3 style="font-size:20px; margin-bottom:4px;">Kartu Tanda Anggota Siap Diunduh</h3>
+          <p style="font-size:13px; color:var(--ink-soft); margin:0 0 10px;">Data Anda otomatis terisi pada template resmi MGMP IPS SMP Kota Semarang dan siap dicetak dalam format PDF (2 halaman: Depan &amp; Belakang).</p>
+
+          <div class="kta-pair-grid" id="memberCardPreview"></div>
+
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-brass" onclick="downloadLastMemberCardPDF()">Unduh Kartu Anggota (PDF) →</button>
+            <button type="button" class="btn" onclick="document.getElementById('memberCardPreviewWrap').classList.remove('show')">Tutup Pratinjau</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -2362,8 +2444,27 @@
       return;
     }
 
+    // Simpan data guru terakhir untuk Kartu Anggota PDF
+    window.lastGuruForCard = {
+      nama: nama,
+      pendidikan: row.pendidikan,
+      sertifikasi: row.sertifikasi,
+      sekolah: row.asal_sekolah,
+      statusSekolah: row.status_sekolah,
+      kecamatan: row.kecamatan,
+      subRayon: row.sub_rayon,
+      hp: row.kontak_wa,
+      idAnggota: 'MGMP-IPS-' + String(new Date().getFullYear()) + '-' + Math.floor(1000 + Math.random() * 9000),
+      tglTerbit: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' })
+    };
+
+    renderMemberCardPreview(window.lastGuruForCard);
     gEl('guruForm').reset();
-    showGuruAlert('Terima kasih, data <strong>' + escapeHtml(nama) + '</strong> (' + escapeHtml(row.asal_sekolah) + ') berhasil disimpan.');
+    showGuruAlert(
+      'Terima kasih, data <strong>' + escapeHtml(nama) + '</strong> (' + escapeHtml(row.asal_sekolah) + ') berhasil disimpan. ' +
+      'Kartu Anggota digital Anda sudah tampil di bawah dan PDF otomatis diunduh.'
+    );
+    downloadMemberCardPDF(window.lastGuruForCard);
     syncGuruFromCloud();
   });
 
@@ -2495,6 +2596,119 @@
     const a = document.createElement('a'); a.href = url; a.download = 'rekap-data-guru-ips-semarang.csv'; a.click();
     URL.revokeObjectURL(url);
   });
+
+  // ---- GENERATOR KARTU ANGGOTA MGMP IPS (TEMPLATE RESMI DEPAN & BELAKANG + PDF) ----
+  window.lastGuruForCard = null;
+  const KTA_FRONT_SRC = 'KTA-MGMP-IPS-depan.png';
+  const KTA_BACK_SRC = 'KTA-MGMP-IPS-belakang.png';
+
+  function loadImageDataUrl(src){
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (err) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function renderMemberCardPreview(g){
+    const wrap = gEl('memberCardPreviewWrap');
+    const card = gEl('memberCardPreview');
+    if(!wrap || !card || !g) return;
+    const jabatan = g.jabatan || 'Guru IPS';
+    const keanggotaan = g.keanggotaan || ('Aktif (' + (g.statusSekolah || 'Anggota') + ')');
+
+    card.innerHTML = `
+      <div class="kta-card-box">
+        <div class="kta-side-label">Tampak Depan</div>
+        <div class="kta-canvas-wrap">
+          <img class="kta-bg" src="${KTA_FRONT_SRC}" alt="Template KTA Depan MGMP IPS">
+          <div class="kta-field kta-f-nama">${escapeHtml(g.nama)}</div>
+          <div class="kta-field kta-f-id">${escapeHtml(g.idAnggota)}</div>
+          <div class="kta-field kta-f-sekolah">${escapeHtml(g.sekolah)}</div>
+          <div class="kta-field kta-f-jabatan">${escapeHtml(jabatan)}</div>
+          <div class="kta-field kta-f-keanggotaan">${escapeHtml(keanggotaan)}</div>
+        </div>
+      </div>
+      <div class="kta-card-box">
+        <div class="kta-side-label">Tampak Belakang</div>
+        <div class="kta-canvas-wrap">
+          <img class="kta-bg" src="${KTA_BACK_SRC}" alt="Template KTA Belakang MGMP IPS">
+        </div>
+      </div>
+    `;
+    wrap.classList.add('show');
+    wrap.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  window.downloadMemberCardPDF = async function(g){
+    if(!g || !window.jspdf || !window.jspdf.jsPDF){
+      alert('Library PDF belum siap. Muat ulang halaman lalu coba lagi.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    // Ukuran standar ID Card CR80 Landscape: 85.6 mm x 54 mm (2 halaman: Depan & Belakang)
+    const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:[85.6, 54] });
+    const W = 85.6, H = 54;
+
+    const frontData = await loadImageDataUrl(KTA_FRONT_SRC);
+    const backData = await loadImageDataUrl(KTA_BACK_SRC);
+
+    // Halaman 1: Tampak Depan
+    if(frontData){
+      doc.addImage(frontData, 'PNG', 0, 0, W, H);
+    } else {
+      doc.setFillColor(13, 43, 107);
+      doc.rect(0, 0, W, H, 'F');
+    }
+
+    const jabatan = g.jabatan || 'Guru IPS';
+    const keanggotaan = g.keanggotaan || ('Aktif (' + (g.statusSekolah || 'Anggota') + ')');
+
+    doc.setTextColor(11, 35, 88);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.2);
+
+    const xVal = 38.2; // tepat di kanan tanda titik dua (:)
+    const maxW = 43.0;
+    doc.text(String(g.nama || '-').slice(0, 36), xVal, 22.3, { maxWidth: maxW });
+    doc.text(String(g.idAnggota || '-'), xVal, 26.1, { maxWidth: maxW });
+    doc.text(String(g.sekolah || '-').slice(0, 38), xVal, 29.8, { maxWidth: maxW });
+    doc.text(String(jabatan).slice(0, 32), xVal, 33.5, { maxWidth: maxW });
+    doc.text(String(keanggotaan).slice(0, 32), xVal, 37.2, { maxWidth: maxW });
+
+    // Halaman 2: Tampak Belakang
+    doc.addPage([85.6, 54], 'landscape');
+    if(backData){
+      doc.addImage(backData, 'PNG', 0, 0, W, H);
+    } else {
+      doc.setFillColor(13, 43, 107);
+      doc.rect(0, 0, W, H, 'F');
+    }
+
+    const safeFile = String(g.nama || 'Anggota').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 32);
+    doc.save(`KTA_MGMP_IPS_${safeFile}.pdf`);
+  };
+
+  window.downloadLastMemberCardPDF = function(){
+    if(!window.lastGuruForCard){
+      alert('Belum ada data kartu anggota untuk diunduh.');
+      return;
+    }
+    window.downloadMemberCardPDF(window.lastGuruForCard);
+  };
 
   setFormMode('workshop');
   updateHomeCount();
